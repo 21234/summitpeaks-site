@@ -29,18 +29,73 @@
   <span class="pill">Coming soon to iPhone</span>
 </section>
 
-<div class="features">
-  <div><b>Every peak on one map</b>Hundreds of SEQ summits, plus waterfalls, caves and lookouts, with routes, car parks and directions.</div>
-  <div><b>Check in at the top</b>Your phone's GPS confirms you made it. Collect peaks, badges and challenges.</div>
-  <div><b>Plan it properly</b>Summit weather, trail reports, park alerts, offline maps and a back-by time for someone at home.</div>
-  <div><b>Hike with friends</b>Follow friends, see their climbs and plan hikes together. You choose who sees what.</div>
-</div>
+<section class="show" aria-labelledby="show-h">
+  <h2 id="show-h">See what's inside</h2>
+  <p class="lede">Pick a feature to see it on the phone.</p>
+  <div class="show-grid">
+  <div class="tabs" role="group" aria-label="Features">
+    <button type="button" class="tab" data-i="0" aria-current="true"><b>Map &amp; peaks</b><span>Hundreds of summits, waterfalls, caves and lookouts on one map. Search, filter, and see which parks have alerts.</span></button>
+    <button type="button" class="tab" data-i="1"><b>Routes &amp; 3D</b><span>Distance, climb, grade and time for each route. Fly along it in 3D before you lace up.</span></button>
+    <button type="button" class="tab" data-i="2"><b>Check-ins &amp; badges</b><span>Your phone's GPS confirms you made the top. Collect peaks and earn badges as you go.</span></button>
+    <button type="button" class="tab" data-i="3"><b>Offline maps</b><span>Save a route's topo map before you leave. It keeps working when the signal doesn't.</span></button>
+    <button type="button" class="tab" data-i="4"><b>Multi-day hikes</b><span>Great Walks split into day stages, with camps, distances and booking links.</span></button>
+    <button type="button" class="tab" data-i="5"><b>Safety</b><span>Set a back-by time and a contact before you go. The SOS screen shows your exact position to read out to 000.</span></button>
+    <button type="button" class="tab" data-i="6"><b>Friends &amp; feed</b><span>See friends' climbs, cheer them on and plan hikes together. You choose who sees yours.</span></button>
+  </div>
+  <div class="phone-col">
+    <div class="phone">
+      <div class="screens" tabindex="0" role="region" aria-label="App screens, swipe or scroll sideways">
+        <figure class="screen s-map">
+          <div class="bar" aria-hidden="true"><span>9:41</span><i></i></div>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/features/map-dark.webp"><img src="/img/features/map-light.webp" width="786" height="1600" alt="The Summit map of South East Queensland covered in peak pins" decoding="async"></picture>
+        </figure>
+        <figure class="screen s-routes">
+          <div class="bar" aria-hidden="true"><span>9:41</span><i></i></div>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/features/routes-dark.webp"><img src="/img/features/routes-light.webp" width="786" height="1600" alt="The South East Ridge route to Mount Barney East Peak in 3D, 4.7 km one way" loading="lazy" decoding="async"></picture>
+        </figure>
+        <figure class="screen s-badges">
+          <div class="bar" aria-hidden="true"><span>9:41</span><i></i></div>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/features/badges-dark.webp"><img src="/img/features/badges-light.webp" width="786" height="1600" alt="A list of earned badges and progress towards the next ones" loading="lazy" decoding="async"></picture>
+        </figure>
+        <figure class="screen s-offline">
+          <div class="bar" aria-hidden="true"><span>9:41</span><i></i></div>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/features/offline-dark.webp"><img src="/img/features/offline-light.webp" width="786" height="1600" alt="Downloaded maps for five routes, with their sizes" loading="lazy" decoding="async"></picture>
+        </figure>
+        <figure class="screen s-multiday">
+          <div class="bar" aria-hidden="true"><span>9:41</span><i></i></div>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/features/multiday-dark.webp"><img src="/img/features/multiday-light.webp" width="786" height="1600" alt="The Cooloola Great Walk: 85.5 km over five days, with its map" loading="lazy" decoding="async"></picture>
+        </figure>
+        <figure class="screen s-safety">
+          <div class="bar" aria-hidden="true"><span>9:41</span><i></i></div>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/features/safety-dark.webp"><img src="/img/features/safety-light.webp" width="786" height="1600" alt="The emergency screen with a Call 000 button and GPS coordinates" loading="lazy" decoding="async"></picture>
+        </figure>
+        <figure class="screen s-feed">
+          <div class="bar" aria-hidden="true"><span>9:41</span><i></i></div>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="/img/features/feed-dark.webp"><img src="/img/features/feed-light.webp" width="786" height="1600" alt="A feed of friends' climbs with reactions" loading="lazy" decoding="async"></picture>
+        </figure>
+      </div>
+    </div>
+    <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="cap" aria-live="polite"></p>
+  </div>
+  </div>
+  <p class="fine">Screens from the app, with made-up hikers. Maps © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, OpenFreeMap, © OpenMapTiles, © State of Queensland (QldMap Topo). <a href="/privacy/#credits">All credits</a></p>
+</section>
+
+<section class="try reveal" aria-labelledby="try-h">
+  <h2 id="try-h">Try the map</h2>
+  <p class="lede">Tap a peak to see its height. The app has hundreds more.</p>
+  <div id="peakmap" class="peakmap"><p class="map-note">Loading the map…</p></div>
+  <div class="chips" id="peakchips" role="group" aria-label="Fly to a peak"></div>
+  <noscript><p>Turn on JavaScript to use the map.</p></noscript>
+</section>
 
 <div class="callout warn">
   <b>Hike safely.</b> Summit is a guide, not a substitute for your own judgement. Check Queensland Parks alerts and the weather, carry water, a map and a fully charged phone, and tell someone where you're going. In an emergency, call 000.
 </div>
 
 <p>Questions or feedback? See <a href="/support/">Support</a> or email <a href="mailto:support@summitpeaks.au">support@summitpeaks.au</a>.</p>
+<script src="/features.js" defer></script>
 </main>
 <footer>
   <p>Summit · Hiking South East Queensland's peaks · <a href="mailto:support@summitpeaks.au">support@summitpeaks.au</a></p>
