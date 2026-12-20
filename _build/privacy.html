@@ -13,9 +13,12 @@
 <table>
 <tr><th>Information</th><th>When</th><th>Why</th></tr>
 <tr><td>Email address and password (the password is stored hashed by our sign-in provider; we can't read it)</td><td>When you create an account</td><td>To sign you in, confirm your email and reset your password</td></tr>
+<tr><td>If you use Sign in with Apple: an Apple account ID and your email address, or Apple's private relay address if you choose Hide My Email. Apple may also pass on your name, which we only suggest as your display name</td><td>When you sign in with Apple</td><td>To create your account and sign you in</td></tr>
 <tr><td>Username, display name, optional profile picture and bio, home region, privacy settings and yearly goal</td><td>When you set up or edit your profile</td><td>To show your profile and apply your settings</td></tr>
 <tr><td>Check-ins: the peak or place, date and time, the GPS position and its accuracy at the moment you check in, and an optional photo and note</td><td>When you check in or log a past climb</td><td>To confirm you reached the top, and to build your climbs, badges and lists</td></tr>
-<tr><td>Recorded hikes: the GPS track, distance, climb and times</td><td>Only while you're recording a hike in On-trail mode with the app open</td><td>To show your hike, its stats and your hiking map</td></tr>
+<tr><td>Recorded hikes: the GPS track, distance, climb and times</td><td>Only while you're recording a hike, from when you start recording until you stop. This includes while your phone is locked, unless you turn that off in Settings</td><td>To show your hike, its stats and your hiking map</td></tr>
+<tr><td>A notification address for your phone (a "push token") and which notifications you want</td><td>If you turn on notifications</td><td>To tell you about climbs, hike plans, reactions and new followers</td></tr>
+<tr><td>Crash reports: what went wrong, your phone model, its software version and the app version. Not your name, email or location</td><td>If the app crashes or hits an error, unless you turn this off in Settings</td><td>To find and fix problems</td></tr>
 <tr><td>Peak reviews (stars and a comment), trail reports (with an optional photo), and reports you make about other people's content</td><td>When you post them</td><td>To help other hikers, and to moderate</td></tr>
 <tr><td>Follows, likes, "want to climb" peaks, and hike plans with friends (peak, route, date, start and back-by time, note, who's invited and who's going)</td><td>When you use those features</td><td>To run the social and planning features</td></tr>
 <tr><td>Feedback you send, with the screen you were on, your phone model and the app version</td><td>When you use Send feedback</td><td>To fix problems and improve the app</td></tr>
@@ -26,6 +29,7 @@
 <h3>Kept only on your phone</h3>
 <ul>
   <li><b>Hike safety check-out:</b> your back-by time and the emergency contact's name and phone number stay on your phone. Summit sets reminders on your phone and can prepare a text for you to send. It never contacts anyone by itself.</li>
+  <li><b>Off-track alerts:</b> your phone works out whether you've left the route. Nothing is sent to us to do this, and you can turn the alerts off in Settings.</li>
   <li><b>Emergency (SOS) screen:</b> it shows your GPS position so you can read it out to 000, or text or share it yourself. The position isn't sent to us.</li>
   <li><b>Offline maps and the offline queue:</b> downloaded maps, and check-ins or hikes made without signal, are stored on your phone until they can be uploaded.</li>
 </ul>
@@ -35,6 +39,7 @@
   <li>To provide the app: check-ins, badges, lists, challenges, the feed, leaderboards, plans and your hiking map.</li>
   <li>To keep the community safe: we moderate reported reviews, trail reports and photos.</li>
   <li>To contact you about your account, such as email confirmation and password resets. We don't send marketing email.</li>
+  <li>To send the notifications you've turned on. You can choose which ones in Settings, or turn them all off.</li>
   <li>To fix bugs and improve the app, using feedback you send us.</li>
 </ul>
 <p>We don't sell or rent your personal information, and we don't use it for advertising.</p>
@@ -57,7 +62,8 @@
 <ul>
   <li><b>Supabase</b> (database, sign-in and photo storage), hosted in Sydney, Australia.</li>
   <li><b>Resend</b> sends our account emails (confirmation and password reset). It processes your email address to deliver them, and some of its processing may happen outside Australia.</li>
-  <li><b>Expo</b> provides the app framework and app updates.</li>
+  <li><b>Expo</b> provides the app framework and app updates. If you turn on notifications, Expo and <b>Apple</b> deliver them, so they process your phone's notification address and the text of each notification (for example, "Sam climbed Mount Maroon"). This may happen outside Australia.</li>
+  <li><b>Sentry</b> receives crash reports. They may be processed outside Australia.</li>
   <li><b>Open-Meteo</b> provides weather. The app sends it the coordinates of the peak or route you're looking at, not your account details.</li>
   <li><b>Map tiles</b> come from OpenFreeMap, the Queensland Government's topographic map service and AWS terrain tiles. Like any website, these servers see your phone's IP address when the map loads. The small map on our website's home page also comes from OpenFreeMap, so it sees your IP address when that map loads.</li>
   <li>Choosing <b>Directions</b> opens Apple Maps or Google Maps, which have their own privacy policies.</li>
@@ -66,7 +72,7 @@
 
 <h2>6. Location and photos</h2>
 <ul>
-  <li>Summit uses your location only while you're using the app: to check you in at a summit, record a hike you've started, show you on the map, and find trails near you. It doesn't track you in the background.</li>
+  <li>Summit uses your location while you're using the app: to check you in at a summit, show you on the map, and find trails near you. The one time it carries on with your phone locked, or while you use other apps, is when you're recording a hike you started. It stops when you stop the recording, and you can turn this off in Settings. It never tracks you outside a hike.</li>
   <li>Before a photo is uploaded (including a profile picture), the app resizes and re-saves it, which removes its hidden data (EXIF), including where it was taken.</li>
   <li>Check-ins and hikes made without signal wait in a queue on your phone, and upload once you're back in range.</li>
 </ul>
