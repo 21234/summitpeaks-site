@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["67HYHF6L7P.au.summitpeaks.app"],
+        "components": [{ "/": "/u/*", "comment": "Invite links open that person's profile in Summit" }]
+      }
+    ]
+  }
+}
