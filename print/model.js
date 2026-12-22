@@ -57,6 +57,26 @@ export async function loadTerrain([w, s, e, n], z, readTile) {
  * else how much land across, centred on the hike, never less than the track needs), readTile.
  * Returns { pieces: [{ id, label, shape, offset, parts, textSpots }], zoom, tiles }.
  */
+/** The grid tiles a track crosses, then `ring` rows of tiles all round them ([q, r, around]). */
+export const MAX_TILES = 40;
+export function tilesFor(xy, ring = 0) {
+  const out = hexesOnTrack(xy).map(([q, r]) => [q, r, false]);
+  const seen = new Set(out.map(([q, r]) => `${q},${r}`));
+  const NB = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+  let edge = out;
+  for (let k = 0; k < (ring || 0); k++) {
+    const next = [];
+    for (const [q, r] of edge)
+      for (const [dq, dr] of NB) {
+        const key = `${q + dq},${r + dr}`;
+        if (!seen.has(key)) { seen.add(key); next.push([q + dq, r + dr, true]); }
+      }
+    out.push(...next); edge = next;
+  }
+  if (out.length > MAX_TILES) throw new Error(`that would be ${out.length} tiles (most is ${MAX_TILES}); pick fewer tiles around it`);
+  return out;
+}
+
 /** How much land to show: fit the track, or a set width centred on it (but never cutting the track). */
 export function areaShape(kind, xy, sizeMm, areaKm) {
   const fit = fitShape(kind, xy, sizeMm);
@@ -67,7 +87,7 @@ export function areaShape(kind, xy, sizeMm, areaKm) {
 export async function makeModel(o) {
   const xy = o.track.map(([lng, lat]) => project(lng, lat));
   const shapes = o.tiles
-    ? hexesOnTrack(xy).map(([q, r]) => Object.assign(makeShape("hex", ...hexCentre(q, r), GRID.acrossM / 2, o.sizeMm), { id: `${q}_${r}`, label: `Tile ${q},${r}` }))
+    ? tilesFor(xy, o.ring).map(([q, r, around]) => Object.assign(makeShape("hex", ...hexCentre(q, r), GRID.acrossM / 2, o.sizeMm), { id: `${q}_${r}`, label: `Tile ${q},${r}`, around }))
     : [Object.assign(areaShape(o.kind, xy, o.sizeMm, o.areaKm), { id: "fit", label: "Your hike" })];
   // The land data's detail to match the print's.
   const mPerStep = STEP / shapes[0].s;
@@ -112,7 +132,7 @@ export async function makeModel(o) {
       textSpots = frameEdges(sh, frameW).map((t) => ({ ...t, z: BASE_MM + 2.5, size: frameW * 0.5 }));
     }
     const [ox, oy] = [(sh.cx - shapes[0].cx) * sh.s, (sh.cy - shapes[0].cy) * sh.s];
-    return { id: sh.id, label: sh.label, shape: sh, offset: [ox, oy], parts, textSpots };
+    return { id: sh.id, label: sh.label, around: !!sh.around, shape: sh, offset: [ox, oy], parts, textSpots };
   });
   return { pieces, zoom: land.zoom, tiles: land.tiles };
 }

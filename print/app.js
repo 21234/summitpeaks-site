@@ -137,9 +137,18 @@ async function loadOne(id) {
 
 // ---- Making the model ----
 
+/** A plain note for the zip: where each tile sits, measured from the first one. */
+function layoutText(model) {
+  const lines = ["Where each tile goes (centre of each tile, in mm, measured from the first tile; east is right, north is up).", "Tiles marked 'trail' have your hike on them.", ""];
+  for (const pc of model.pieces) {
+    const [x, y] = pc.offset;
+    lines.push(`${pc.label.padEnd(14)} ${pc.around ? "around" : "trail "}  ${Math.round(Math.abs(x))} mm ${x < 0 ? "west" : "east"}, ${Math.round(Math.abs(y))} mm ${y < 0 ? "south" : "north"}`);
+  }
+  return lines.join("\r\n") + "\r\n";
+}
 const areaText = (km) => (km ? `${km} km across` : "fit my track");
 const AREAS = [0, 3, 5, 7.5, 10, 15, 20];
-const settings = { kind: "hex", areaKm: 0, sizeMm: 150, exag: 1.5, trail: "raised", frame: true, tiles: false };
+const settings = { kind: "hex", areaKm: 0, sizeMm: 150, exag: 1.5, trail: "raised", frame: true, tiles: false, ring: 0 };
 
 const tileCache = new Map();
 function readTile(url) {
@@ -237,6 +246,8 @@ function openHike(hike, isDemo) {
     el("div", { class: "area-ticks", "aria-hidden": "true" }, ...["Fit my track", "5 km", "10 km", "20 km"].map((t) => el("span", { text: t }))),
     el("small", { class: "fine", text: "How much land around your hike. Bigger areas show the whole mountain or range, with your track on it." }),
   );
+  const ringSeg = seg("Tiles around it", "ring", [[0, "None"], [1, "1 ring"], [2, "2 rings"]]);
+  ringSeg.append(el("small", { class: "fine", text: "Adds the land all round the tiles your hike crosses (no trail on them), to fill out a bigger map." }));
   const opts = el(
     "div",
     { class: "opts" },
@@ -247,6 +258,7 @@ function openHike(hike, isDemo) {
     seg("Trail", "trail", [["raised", "Raised"], ["groove", "Groove"]]),
     check("frame", "Frame with the hike's details", "Name, date, distance, climb and time along the front edges."),
     check("tiles", "Tiles that join up", "A fixed grid of 10 km hexagons across SEQ. Prints from different hikes fit together like a map."),
+    ringSeg,
     el("div", {}, el("h3", { text: "Download" }), dl),
     extra,
   );
@@ -265,6 +277,7 @@ function openHike(hike, isDemo) {
         b.disabled = settings.tiles && key === "kind" && b.dataset.v === "square";
       }
     }
+    ringSeg.hidden = !settings.tiles;
     areaIn.value = String(Math.max(0, AREAS.indexOf(settings.areaKm)));
     areaIn.disabled = settings.tiles;
     areaOut.textContent = settings.tiles ? "10 km tiles" : areaText(settings.areaKm);
@@ -321,13 +334,13 @@ function openHike(hike, isDemo) {
       dl.append(
         btn(`All ${n} tile${n === 1 ? "" : "s"} (zip)`, "go", () =>
           save(
-            zip(model.pieces.flatMap((pc) => [{ name: `${base}-tile-${pc.id}.3mf`, data: to3mf(pc.parts, `${hike.title} ${pc.label}`) }, { name: `${base}-tile-${pc.id}.stl`, data: toStl(pc.parts, `${hike.title} ${pc.label}`) }])),
+            zip([{ name: "where-each-tile-goes.txt", data: new TextEncoder().encode(layoutText(model)) }, ...model.pieces.flatMap((pc) => [{ name: `${base}-tile-${pc.id}.3mf`, data: to3mf(pc.parts, `${hike.title} ${pc.label}`) }, { name: `${base}-tile-${pc.id}.stl`, data: toStl(pc.parts, `${hike.title} ${pc.label}`) }])]),
             `${base}-tiles.zip`,
           ),
         ),
       );
       extra.append(
-        el("ul", { class: "tiles" }, model.pieces.map((pc) => el("li", {}, el("b", { text: pc.label }), btn("3MF", "plain", () => save(to3mf(pc.parts, `${hike.title} ${pc.label}`), `${base}-tile-${pc.id}.3mf`)), btn("STL", "plain", () => save(toStl(pc.parts, `${hike.title} ${pc.label}`), `${base}-tile-${pc.id}.stl`))))),
+        el("ul", { class: "tiles" }, model.pieces.map((pc) => el("li", {}, el("b", { text: pc.label + (pc.around ? " · around" : " · trail") }), btn("3MF", "plain", () => save(to3mf(pc.parts, `${hike.title} ${pc.label}`), `${base}-tile-${pc.id}.3mf`)), btn("STL", "plain", () => save(toStl(pc.parts, `${hike.title} ${pc.label}`), `${base}-tile-${pc.id}.stl`))))),
         el("p", { class: "fine", text: "Each tile covers 10 km across, and its height starts from sea level, so tiles from any of your hikes join up when printed at the same size and height. The tile number is its place on the grid." }),
       );
     }
@@ -374,13 +387,15 @@ function setupView(view) {
   };
   new ResizeObserver(resize).observe(view);
   resize();
-  let first = true;
+  let first = true, shown = 0;
   renderer.setAnimationLoop(() => {
     controls.update();
     renderer.render(scene, camera);
   });
   return {
     show(pieces) {
+      if (pieces.length !== shown) first = true; // more or fewer tiles: frame the whole lot again
+      shown = pieces.length;
       for (const m of group.children) m.geometry.dispose();
       group.clear();
       for (const pc of pieces)
@@ -389,7 +404,7 @@ function setupView(view) {
           g.setAttribute("position", new THREE.BufferAttribute(p.positions, 3));
           g.setIndex(new THREE.BufferAttribute(p.index, 1));
           g.computeVertexNormals();
-          const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.85, flatShading: p.name !== "Terrain" }));
+          const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: pc.around ? new THREE.Color(p.color).lerp(new THREE.Color("#ffffff"), 0.18) : p.color, roughness: 0.85, flatShading: p.name !== "Terrain" }));
           mesh.position.set(pc.offset[0], pc.offset[1], 0);
           group.add(mesh);
         }
