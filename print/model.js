@@ -1,6 +1,6 @@
 // Turns a hike's track into the parts to print: land, trail and frame (text is added on
 // the page, which has the font). No browser code here, so a script can check it.
-import { GRID, project, unproject, hexesOnTrack, hexCentre, makeShape, fitShape, corners, terrainMesh, trailMesh, clipPath, nearTrail, frameMesh, frameEdges, densify } from "./mesh.js";
+import { GRID, project, unproject, hexesOnTrack, hexCentre, makeShape, fitShape, corners, terrainMesh, trailMesh, clipPath, nearTrail, frameMesh, frameEdges, densify, groupFrame } from "./mesh.js";
 
 export const COLOURS = { Terrain: "#9DB58A", Trail: "#C2541F", Frame: "#F2EEE6", Text: "#2F5D50" };
 export const BASE_MM = 3; // solid plinth under the lowest land
@@ -59,10 +59,10 @@ export async function loadTerrain([w, s, e, n], z, readTile) {
  */
 /** The grid tiles a track crosses, then `ring` rows of tiles all round them ([q, r, around]). */
 export const MAX_TILES = 40;
-export function tilesFor(xy, ring = 0) {
+export const NB = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+export function tilesFor(xy, ring = 0, add = [], drop = []) {
   const out = hexesOnTrack(xy).map(([q, r]) => [q, r, false]);
   const seen = new Set(out.map(([q, r]) => `${q},${r}`));
-  const NB = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
   let edge = out;
   for (let k = 0; k < (ring || 0); k++) {
     const next = [];
@@ -73,6 +73,12 @@ export function tilesFor(xy, ring = 0) {
       }
     out.push(...next); edge = next;
   }
+  // Single tiles added or taken away in the preview (the hike's own tiles always stay).
+  const gone = new Set(drop);
+  const keep = out.filter(([q, r, around]) => !around || !gone.has(`${q},${r}`));
+  for (const k of add)
+    if (!seen.has(k)) { seen.add(k); const [q, r] = k.split(",").map(Number); keep.push([q, r, true]); }
+  out.length = 0; out.push(...keep);
   if (out.length > MAX_TILES) throw new Error(`that would be ${out.length} tiles (most is ${MAX_TILES}); pick fewer tiles around it`);
   return out;
 }
@@ -87,7 +93,7 @@ export function areaShape(kind, xy, sizeMm, areaKm) {
 export async function makeModel(o) {
   const xy = o.track.map(([lng, lat]) => project(lng, lat));
   const shapes = o.tiles
-    ? tilesFor(xy, o.ring).map(([q, r, around]) => Object.assign(makeShape("hex", ...hexCentre(q, r), GRID.acrossM / 2, o.sizeMm), { id: `${q}_${r}`, label: `Tile ${q},${r}`, around }))
+    ? tilesFor(xy, o.ring, o.add, o.drop).map(([q, r, around]) => Object.assign(makeShape("hex", ...hexCentre(q, r), GRID.acrossM / 2, o.sizeMm), { id: `${q}_${r}`, key: `${q},${r}`, label: `Tile ${q},${r}`, around }))
     : [Object.assign(areaShape(o.kind, xy, o.sizeMm, o.areaKm), { id: "fit", label: "Your hike" })];
   // The land data's detail to match the print's.
   const mPerStep = STEP / shapes[0].s;
@@ -103,6 +109,11 @@ export async function makeModel(o) {
 
   const frameW = o.frame && !o.tiles ? Math.max(7, o.sizeMm * 0.06) : 0;
   const pieces = shapes.map((sh) => {
+    const ck = o.tiles && o.cache ? `${sh.id}|${o.sizeMm}|${o.exag}|${o.trail}` : null;
+    if (ck && o.cache.has(ck)) {
+      const [ox, oy] = [(sh.cx - shapes[0].cx) * sh.s, (sh.cy - shapes[0].cy) * sh.s];
+      return { id: sh.id, key: sh.key, label: sh.label, around: !!sh.around, shape: sh, offset: [ox, oy], parts: o.cache.get(ck).map((p) => ({ ...p })), textSpots: [] };
+    }
     // Fit: the lowest land sits on the plinth. Tiles: sea level does, so neighbours match.
     let low = 0;
     if (!o.tiles) {
@@ -132,7 +143,31 @@ export async function makeModel(o) {
       textSpots = frameEdges(sh, frameW).map((t) => ({ ...t, z: BASE_MM + 2.5, size: frameW * 0.5 }));
     }
     const [ox, oy] = [(sh.cx - shapes[0].cx) * sh.s, (sh.cy - shapes[0].cy) * sh.s];
-    return { id: sh.id, label: sh.label, around: !!sh.around, shape: sh, offset: [ox, oy], parts, textSpots };
+    if (ck) o.cache.set(ck, parts);
+    return { id: sh.id, key: sh.key, label: sh.label, around: !!sh.around, shape: sh, offset: [ox, oy], parts, textSpots };
   });
-  return { pieces, zoom: land.zoom, tiles: land.tiles };
+  let spare = [];
+  if (o.tiles) {
+    // A frame round the whole group, cut to fit a print bed.
+    if (o.frame) {
+      const w = Math.max(7, o.sizeMm * 0.06);
+      groupFrame(pieces.map((pc) => pc.offset), shapes[0].h, w, BASE_MM + 2.5).forEach((f, k, all) =>
+        pieces.push({ id: `frame_${k + 1}`, label: all.length > 1 ? `Frame part ${k + 1} of ${all.length}` : "Frame", frame: true, size: f.size, offset: [0, 0], parts: [{ ...f.part, color: COLOURS.Frame }], textSpots: f.spots }),
+      );
+    }
+    // Empty spots next to the group, to tap and add in the preview.
+    const have = new Set(shapes.map((sh) => sh.key));
+    const seen = new Set();
+    for (const sh of shapes) {
+      const [q, r] = sh.key.split(",").map(Number);
+      for (const [dq, dr] of NB) {
+        const k = `${q + dq},${r + dr}`;
+        if (have.has(k) || seen.has(k)) continue;
+        seen.add(k);
+        const [x, y] = hexCentre(q + dq, r + dr);
+        spare.push({ key: k, offset: [(x - shapes[0].cx) * shapes[0].s, (y - shapes[0].cy) * shapes[0].s], h: shapes[0].h });
+      }
+    }
+  }
+  return { pieces, spare, zoom: land.zoom, tiles: land.tiles };
 }

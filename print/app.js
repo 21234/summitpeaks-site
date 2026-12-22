@@ -142,13 +142,14 @@ function layoutText(model) {
   const lines = ["Where each tile goes (centre of each tile, in mm, measured from the first tile; east is right, north is up).", "Tiles marked 'trail' have your hike on them.", ""];
   for (const pc of model.pieces) {
     const [x, y] = pc.offset;
+    if (pc.frame) { lines.push(`${pc.label}: ${Math.round(pc.size[0])} x ${Math.round(pc.size[1])} mm. Glue the frame parts end to end round the tiles.`); continue; }
     lines.push(`${pc.label.padEnd(14)} ${pc.around ? "around" : "trail "}  ${Math.round(Math.abs(x))} mm ${x < 0 ? "west" : "east"}, ${Math.round(Math.abs(y))} mm ${y < 0 ? "south" : "north"}`);
   }
   return lines.join("\r\n") + "\r\n";
 }
 const areaText = (km) => (km ? `${km} km across` : "fit my track");
 const AREAS = [0, 3, 5, 7.5, 10, 15, 20];
-const settings = { kind: "hex", areaKm: 0, sizeMm: 150, exag: 1.5, trail: "raised", frame: true, tiles: false, ring: 0 };
+const settings = { kind: "hex", areaKm: 0, sizeMm: 150, exag: 1.5, trail: "raised", frame: true, tiles: false, ring: 0, add: [], drop: [] };
 
 const tileCache = new Map();
 function readTile(url) {
@@ -180,7 +181,7 @@ function textPart(spots, lines) {
   const pos = [], idx = [];
   const keys = new Map();
   spots.forEach((spot, k) => {
-    const text = lines[k];
+    const text = lines[spot.line ?? k];
     if (!text) return;
     const g = new TextGeometry(text, { font, size: spot.size, depth: 0.9, curveSegments: 5, bevelEnabled: false });
     g.computeBoundingBox();
@@ -256,7 +257,7 @@ function openHike(hike, isDemo) {
     seg("Size across", "sizeMm", [[100, "10 cm"], [150, "15 cm"], [200, "20 cm"]]),
     seg("Height", "exag", [[1, "True"], [1.5, "1.5×"], [2, "2×"], [3, "3×"]]),
     seg("Trail", "trail", [["raised", "Raised"], ["groove", "Groove"]]),
-    check("frame", "Frame with the hike's details", "Name, date, distance, climb and time along the front edges."),
+    check("frame", "Frame with the hike's details", "Name, date, distance, climb and time along the front edges. With tiles, it goes round the whole group, in parts that fit a 24 cm print bed."),
     check("tiles", "Tiles that join up", "A fixed grid of 10 km hexagons across SEQ. Prints from different hikes fit together like a map."),
     ringSeg,
     el("div", {}, el("h3", { text: "Download" }), dl),
@@ -267,7 +268,22 @@ function openHike(hike, isDemo) {
   else top.push(el("p", { class: "msg" }, el("button", { class: "plain", on: { click: listHikes } }, "‹ Your hikes"), " · ", signOut()));
   show(...top, el("h2", { text: hike.title }), el("p", { class: "msg", text: [dateText(hike.started_at), kmText(hike.distance_m), hike.climb_m != null ? `${hike.climb_m} m up` : null, timeText(hike.moving_s)].filter(Boolean).join(" · ") }), el("div", { class: "maker" }, view, opts));
 
-  const scene = setupView(view);
+  const tileParts = new Map(); // land already made for each tile, so tapping tiles is quick
+  let keepView = false;
+  const scene = setupView(view, (key, kind) => {
+    // Tap a pale empty spot to add a tile; tap an added tile to take it away again.
+    if (!settings.tiles || kind === "trail") return;
+    if (kind === "spare") {
+      settings.drop = settings.drop.filter((k) => k !== key);
+      if (!settings.add.includes(key)) settings.add = [...settings.add, key];
+    } else {
+      settings.add = settings.add.filter((k) => k !== key);
+      settings.drop = [...settings.drop, key];
+    }
+    keepView = true;
+    clearTimeout(timer);
+    timer = setTimeout(build, 50);
+  });
   let job = 0, timer = 0;
   function refresh() {
     for (const g of opts.querySelectorAll(".seg")) {
@@ -283,12 +299,12 @@ function openHike(hike, isDemo) {
     areaOut.textContent = settings.tiles ? "10 km tiles" : areaText(settings.areaKm);
     for (const c of opts.querySelectorAll("input[type=checkbox]")) {
       c.checked = settings[c.dataset.key];
-      if (c.dataset.key === "frame") c.disabled = settings.tiles;
     }
   }
   function set(key, v) {
     settings[key] = v;
     if (key === "tiles" && v) settings.kind = "hex";
+    if (key === "tiles" || key === "ring") { settings.add = []; settings.drop = []; keepView = false; }
     refresh();
     clearTimeout(timer);
     timer = setTimeout(build, 150);
@@ -302,15 +318,16 @@ function openHike(hike, isDemo) {
     try {
       await new Promise((r) => setTimeout(r, 30));
       const t0 = performance.now();
-      const [model] = await Promise.all([makeModel({ track: coords, readTile, ...settings }), loadFont()]);
+      const [model] = await Promise.all([makeModel({ track: coords, readTile, cache: tileParts, ...settings }), loadFont()]);
       if (mine !== job) return;
       const lines = [hike.title, dateText(hike.started_at), [kmText(hike.distance_m), hike.climb_m != null ? `${hike.climb_m} m up` : null, timeText(hike.moving_s)].filter(Boolean).join(" · ")];
       for (const pc of model.pieces)
-        if (pc.textSpots.length) pc.parts.push(textPart(pc.textSpots, pc.textSpots.length === 2 ? [lines[0], `${lines[1]} · ${lines[2]}`] : lines));
+        if (pc.textSpots.length) pc.parts.push(textPart(pc.textSpots, pc.textSpots.length === 2 && pc.textSpots[0].line == null ? [lines[0], `${lines[1]} · ${lines[2]}`] : lines));
       debug.ms = Math.round(performance.now() - t0);
       debug.model = model;
       debug.checks = model.pieces.flatMap((pc) => pc.parts.map((p) => ({ piece: pc.label, part: p.name, ...checkMesh(p, p.name === "Text" ? 1e-4 : 0) })));
-      scene.show(model.pieces);
+      scene.show(model.pieces, model.spare, keepView);
+      keepView = false;
       downloads(model);
       busy.hidden = true;
     } catch (e) {
@@ -330,18 +347,18 @@ function openHike(hike, isDemo) {
       const size = model.pieces[0].shape.sizeMm + (settings.frame ? 2 * Math.max(7, settings.sizeMm * 0.06) : 0);
       extra.append(el("p", { class: "fine", text: `About ${Math.round(size / 10)} cm across and ${tallest(parts)} cm tall. The 3MF keeps the land, trail${settings.frame ? ", frame and lettering" : ""} as separate parts, so a multi-colour printer can give each its own colour.` }));
     } else {
-      const n = model.pieces.length;
+      const n = model.pieces.filter((pc) => !pc.frame).length, nf = model.pieces.length - n;
       dl.append(
-        btn(`All ${n} tile${n === 1 ? "" : "s"} (zip)`, "go", () =>
+        btn(`All ${n} tile${n === 1 ? "" : "s"}${nf ? ` + frame` : ""} (zip)`, "go", () =>
           save(
-            zip([{ name: "where-each-tile-goes.txt", data: new TextEncoder().encode(layoutText(model)) }, ...model.pieces.flatMap((pc) => [{ name: `${base}-tile-${pc.id}.3mf`, data: to3mf(pc.parts, `${hike.title} ${pc.label}`) }, { name: `${base}-tile-${pc.id}.stl`, data: toStl(pc.parts, `${hike.title} ${pc.label}`) }])]),
+            zip([{ name: "where-each-tile-goes.txt", data: new TextEncoder().encode(layoutText(model)) }, ...model.pieces.flatMap((pc) => [{ name: `${base}-${pc.frame ? "" : "tile-"}${pc.id}.3mf`, data: to3mf(pc.parts, `${hike.title} ${pc.label}`) }, { name: `${base}-${pc.frame ? "" : "tile-"}${pc.id}.stl`, data: toStl(pc.parts, `${hike.title} ${pc.label}`) }])]),
             `${base}-tiles.zip`,
           ),
         ),
       );
       extra.append(
-        el("ul", { class: "tiles" }, model.pieces.map((pc) => el("li", {}, el("b", { text: pc.label + (pc.around ? " · around" : " · trail") }), btn("3MF", "plain", () => save(to3mf(pc.parts, `${hike.title} ${pc.label}`), `${base}-tile-${pc.id}.3mf`)), btn("STL", "plain", () => save(toStl(pc.parts, `${hike.title} ${pc.label}`), `${base}-tile-${pc.id}.stl`))))),
-        el("p", { class: "fine", text: "Each tile covers 10 km across, and its height starts from sea level, so tiles from any of your hikes join up when printed at the same size and height. The tile number is its place on the grid." }),
+        el("ul", { class: "tiles" }, model.pieces.map((pc) => el("li", {}, el("b", { text: pc.label + (pc.frame ? ` · ${Math.round(pc.size[0] / 10)} × ${Math.round(pc.size[1] / 10)} cm` : pc.around ? " · around" : " · trail") }), btn("3MF", "plain", () => save(to3mf(pc.parts, `${hike.title} ${pc.label}`), `${base}-${pc.frame ? "" : "tile-"}${pc.id}.3mf`)), btn("STL", "plain", () => save(toStl(pc.parts, `${hike.title} ${pc.label}`), `${base}-${pc.frame ? "" : "tile-"}${pc.id}.stl`))))),
+        el("p", { class: "fine", text: "Each tile covers 10 km across, and its height starts from sea level, so tiles from any of your hikes join up when printed at the same size and height. The tile number is its place on the grid. Tap a pale space in the preview to add that tile, or tap an added tile to take it away." }),
       );
     }
   }
@@ -364,7 +381,7 @@ function save(bytes, name) {
 
 // ---- The 3D view ----
 
-function setupView(view) {
+function setupView(view, onTap) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   view.prepend(renderer.domElement);
@@ -388,14 +405,43 @@ function setupView(view) {
   new ResizeObserver(resize).observe(view);
   resize();
   let first = true, shown = 0;
+  // For checks: where a point of the model (mm) shows on the page.
+  debug.toScreen = (x, y, z = 4) => {
+    const v = new THREE.Vector3(x, y, z).project(camera), b = renderer.domElement.getBoundingClientRect();
+    return [b.left + ((v.x + 1) / 2) * b.width, b.top + ((1 - v.y) / 2) * b.height];
+  };
+  const ghosts = new THREE.Group();
+  scene.add(ghosts);
+  // A tap (not a drag) on a tile or an empty spot.
+  const ray = new THREE.Raycaster();
+  let down = null;
+  renderer.domElement.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener("pointerup", (e) => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    const b = renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1), camera);
+    const hit = ray.intersectObjects([...group.children, ...ghosts.children], false).find((h) => h.object.userData.key);
+    if (hit) onTap(hit.object.userData.key, hit.object.userData.kind);
+  });
   renderer.setAnimationLoop(() => {
     controls.update();
     renderer.render(scene, camera);
   });
   return {
-    show(pieces) {
-      if (pieces.length !== shown) first = true; // more or fewer tiles: frame the whole lot again
+    show(pieces, spare = [], keep = false) {
+      if (pieces.length !== shown && !keep) first = true; // more or fewer tiles: frame the whole lot again
       shown = pieces.length;
+      for (const m of ghosts.children) m.geometry.dispose();
+      ghosts.clear();
+      for (const sp of spare) {
+        const rc = (2 * sp.h) / Math.sqrt(3) - 1.5;
+        const shape = new THREE.Shape([0, 60, 120, 180, 240, 300].map((d) => new THREE.Vector2(rc * Math.cos((d * Math.PI) / 180), rc * Math.sin((d * Math.PI) / 180))));
+        const g = new THREE.ShapeGeometry(shape);
+        const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x9db58a, transparent: true, opacity: 0.22, depthWrite: false }));
+        m.position.set(sp.offset[0], sp.offset[1], 0.2);
+        m.userData = { key: sp.key, kind: "spare" };
+        ghosts.add(m);
+      }
       for (const m of group.children) m.geometry.dispose();
       group.clear();
       for (const pc of pieces)
@@ -406,9 +452,10 @@ function setupView(view) {
           g.computeVertexNormals();
           const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: pc.around ? new THREE.Color(p.color).lerp(new THREE.Color("#ffffff"), 0.18) : p.color, roughness: 0.85, flatShading: p.name !== "Terrain" }));
           mesh.position.set(pc.offset[0], pc.offset[1], 0);
+          if (pc.key) mesh.userData = { key: pc.key, kind: pc.around ? "around" : "trail" };
           group.add(mesh);
         }
-      const box3 = new THREE.Box3().setFromObject(group);
+      const box3 = new THREE.Box3().setFromObject(group).union(new THREE.Box3().setFromObject(ghosts)); // pale spaces too, so they can be tapped
       const c = box3.getCenter(new THREE.Vector3()), r = box3.getSize(new THREE.Vector3()).length() / 2;
       controls.target.copy(c);
       if (first) {

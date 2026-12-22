@@ -344,3 +344,127 @@ export function checkMesh(part, weld = 0) {
   if (degenerate > T.length / 3 / 100) problems.push(`${degenerate} squashed triangles`);
   return { problems, volume: vol, triangles: T.length / 3 };
 }
+
+/**
+ * A frame round a group of grid tiles (in mm, around tile centres `centres`, each a hex
+ * of apothem h). Follows the outside of the group with `gap` mm of room so the tiles drop
+ * in, is `width` wide and `height` tall, and is cut into parts that each fit a `bed` mm
+ * square. Returns [{ part, spots }] where spots are the front edges for lettering
+ * (line 0 the bottom edge, 1 lower left, 2 lower right).
+ */
+export function groupFrame(centres, h, width, height, gap = 0.4, bed = 240) {
+  const key = (x, y) => `${Math.round(x * 100)},${Math.round(y * 100)}`;
+  const have = new Set(centres.map(([x, y]) => key(x, y)));
+  const rc = (2 * h) / SQ3;
+  // Every tile edge with no tile beyond it, running anticlockwise round its tile.
+  const next = new Map();
+  for (const [cx, cy] of centres)
+    for (let k = 0; k < 6; k++) {
+      const a = ((30 + 60 * k) * Math.PI) / 180;
+      if (have.has(key(cx + 2 * h * Math.cos(a), cy + 2 * h * Math.sin(a)))) continue;
+      const p = [cx + rc * Math.cos((60 * k * Math.PI) / 180), cy + rc * Math.sin((60 * k * Math.PI) / 180)];
+      const q = [cx + rc * Math.cos((60 * (k + 1) * Math.PI) / 180), cy + rc * Math.sin((60 * (k + 1) * Math.PI) / 180)];
+      next.set(key(...p), { p, q });
+    }
+  // Join them into loops; the anticlockwise ones are outsides (clockwise ones are holes, left open).
+  const loops = [];
+  while (next.size) {
+    const [k0] = next.keys();
+    const loop = [];
+    let k = k0;
+    while (next.has(k)) {
+      const e = next.get(k);
+      next.delete(k);
+      loop.push(e.p);
+      k = key(...e.q);
+    }
+    let area = 0;
+    for (let i = 0; i < loop.length; i++) {
+      const [x1, y1] = loop[i], [x2, y2] = loop[(i + 1) % loop.length];
+      area += x1 * y2 - x2 * y1;
+    }
+    if (area > 0) loops.push(loop);
+  }
+  const out = [];
+  for (const loop of loops) {
+    const n = loop.length;
+    const normal = (i) => {
+      const [x1, y1] = loop[i], [x2, y2] = loop[(i + 1) % n];
+      const l = Math.hypot(x2 - x1, y2 - y1);
+      return [(y2 - y1) / l, -(x2 - x1) / l];
+    };
+    const off = (d) =>
+      loop.map((v, i) => {
+        const a = normal((i - 1 + n) % n), b = normal(i);
+        const f = d / (1 + a[0] * b[0] + a[1] * b[1]);
+        return [v[0] + (a[0] + b[0]) * f, v[1] + (a[1] + b[1]) * f];
+      });
+    const I = off(gap), O = off(gap + width);
+    // Lettering on the lowest edge facing down, down-left and down-right.
+    const spots = [];
+    [270, 210, 330].forEach((deg, line) => {
+      let best = -1, bestY = Infinity;
+      for (let i = 0; i < n; i++) {
+        const [nx, ny] = normal(i);
+        if (Math.abs(Math.atan2(ny, nx) - (deg > 180 ? deg - 360 : deg) * (Math.PI / 180)) > 0.01) continue;
+        const my = (loop[i][1] + loop[(i + 1) % n][1]) / 2 + Math.abs((loop[i][0] + loop[(i + 1) % n][0]) / 2) * 1e-3;
+        if (my < bestY) { bestY = my; best = i; }
+      }
+      if (best < 0) return;
+      const [nx, ny] = normal(best), j = (best + 1) % n;
+      const mx = (I[best][0] + I[j][0] + O[best][0] + O[j][0]) / 4, my = (I[best][1] + I[j][1] + O[best][1] + O[j][1]) / 4;
+      spots.push({ edge: best, line, x: mx, y: my, dir: [-ny, nx], room: Math.hypot(I[j][0] - I[best][0], I[j][1] - I[best][1]) * 0.92 - width, z: height, size: width * 0.5 });
+    });
+    // Where to cut: start on an outer corner, then take corners while the part fits the bed.
+    const fits = (a, b) => {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let i = a; i <= b; i++) {
+        const v = O[i % n], w = I[i % n];
+        x0 = Math.min(x0, v[0], w[0]); x1 = Math.max(x1, v[0], w[0]); y0 = Math.min(y0, v[1], w[1]); y1 = Math.max(y1, v[1], w[1]);
+      }
+      return { ok: x1 - x0 <= bed && y1 - y0 <= bed, w: x1 - x0, d: y1 - y0 };
+    };
+    const whole = fits(0, n);
+    const cuts = [];
+    if (!whole.ok) {
+      let s = 0;
+      while (s < n) {
+        let e = s + 1;
+        while (e < s + n && e + 1 <= n && fits(s, e + 1).ok) e++;
+        cuts.push([s, e]);
+        s = e;
+      }
+    }
+    const strip = (a, b, closed) => {
+      const m = new Mesh("Frame");
+      const cnt = closed ? n : b - a + 1;
+      const Iv = [], Ov = [];
+      for (let t = 0; t < cnt; t++) {
+        const i = (a + t) % n;
+        Iv.push([m.v(I[i][0], I[i][1], 0), m.v(I[i][0], I[i][1], height)]);
+        Ov.push([m.v(O[i][0], O[i][1], 0), m.v(O[i][0], O[i][1], height)]);
+      }
+      const last = closed ? cnt : cnt - 1;
+      for (let k = 0; k < last; k++) {
+        const j = (k + 1) % cnt;
+        m.f(Ov[k][1], Ov[j][1], Iv[j][1]); m.f(Ov[k][1], Iv[j][1], Iv[k][1]); // top
+        m.f(Ov[k][0], Iv[j][0], Ov[j][0]); m.f(Ov[k][0], Iv[k][0], Iv[j][0]); // bottom
+        m.f(Ov[k][0], Ov[j][0], Ov[j][1]); m.f(Ov[k][0], Ov[j][1], Ov[k][1]); // outside wall
+        m.f(Iv[k][0], Iv[k][1], Iv[j][1]); m.f(Iv[k][0], Iv[j][1], Iv[j][0]); // inside wall
+      }
+      if (!closed) {
+        const s = 0, e = cnt - 1;
+        m.f(Iv[s][0], Ov[s][0], Ov[s][1]); m.f(Iv[s][0], Ov[s][1], Iv[s][1]); // start end
+        m.f(Ov[e][0], Iv[e][0], Iv[e][1]); m.f(Ov[e][0], Iv[e][1], Ov[e][1]); // finish end
+      }
+      return m.done();
+    };
+    if (!cuts.length) out.push({ part: strip(0, n, true), spots, size: [whole.w, whole.d] });
+    else
+      for (const [a, b] of cuts) {
+        const f = fits(a, b);
+        out.push({ part: strip(a, b, false), spots: spots.filter((sp) => { const e = sp.edge < a ? sp.edge + n : sp.edge; return e >= a && e < b; }), size: [f.w, f.d] });
+      }
+  }
+  return out;
+}
