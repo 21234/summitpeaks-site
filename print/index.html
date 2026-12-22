@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D print a hike · Summit</title>
+<meta name="description" content="Turn a hike you recorded in Summit into a 3D-printable model of the land and your track.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Summit">
+<meta property="og:title" content="3D print a hike · Summit">
+<meta property="og:description" content="Turn a hike you recorded in Summit into a 3D-printable model of the land and your track.">
+<meta property="og:image" content="https://summitpeaks.au/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Summit: SEQ hiking, summits and routes">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+<meta name="theme-color" content="#2F5D50">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/icon.png" alt="">Summit</a>
+    <nav>
+      <a href="/support/">Support</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<style>
+  main.wrap:has(.pr) { max-width: 1100px; }
+  .pr h1 { margin-bottom: 4px; }
+  .pr form.signin { display: grid; gap: 10px; max-width: 360px; margin-top: 12px; }
+  .pr input[type=email], .pr input[type=password] { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); }
+  .pr button { font: inherit; cursor: pointer; }
+  .pr .go { background: var(--green); color: var(--bg); border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 700; }
+  .pr .go:hover { background: var(--green-dark); }
+  .pr .go[disabled] { opacity: .5; cursor: default; }
+  .pr .plain { background: none; border: 0; color: var(--green); font-weight: 600; padding: 4px 0; }
+  .pr .msg { color: var(--muted); }
+  .pr .err { color: var(--accent); }
+  .pr .hikes { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+  .pr .hikes button { width: 100%; text-align: left; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .pr .hikes button:hover { border-color: var(--green); }
+  .pr .hikes b { display: block; }
+  .pr .hikes span { color: var(--muted); font-size: 14px; }
+  .pr .maker { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 20px; align-items: start; margin-top: 12px; }
+  @media (max-width: 760px) { .pr .maker { grid-template-columns: 1fr; } }
+  .pr .view { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--green-soft); touch-action: none; }
+  .pr .view canvas { display: block; width: 100%; height: 100%; }
+  .pr .busy { position: absolute; inset: auto 12px 12px 12px; background: var(--bg); color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .pr .opts { display: grid; gap: 14px; }
+  .pr .opts h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 6px; }
+  .pr .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pr .seg button { color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; font-size: 14px; }
+  .pr .seg button[aria-pressed=true] { border-color: var(--green); background: var(--green-soft); font-weight: 700; }
+  .pr .seg button[disabled] { opacity: .45; cursor: default; }
+  .pr label.check { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
+  .pr label.check small { display: block; color: var(--muted); }
+  .pr .downloads { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pr .tiles { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 14px; }
+  .pr .tiles li { display: flex; gap: 10px; align-items: center; }
+  .pr .tiles li b { flex: 1; }
+  .pr .note { background: var(--green-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+  .pr button:focus-visible, .pr input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+<section class="pr" id="print" aria-live="polite">
+  <h1>3D print a hike</h1>
+  <p class="lede">Turn a hike you recorded in Summit into a model of the land, with your track on it.</p>
+  <p class="msg" id="pr-wait">Loading…</p>
+</section>
+<p class="fine">Everything is made in your browser: your hike never leaves your device. Land heights from <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> (Mapzen), including data from Geoscience Australia © Commonwealth of Australia, SRTM and others. Lettering: Droid Sans (Apache License 2.0). 3D view by three.js.</p>
+<noscript><p>Turn on JavaScript to make a 3D print.</p></noscript>
+<script src="/vendor/supabase/supabase.js"></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }</script>
+<script type="module" src="/print/app.js"></script>
+</main>
+<footer>
+  <p>Summit · Hiking South East Queensland's peaks · <a href="mailto:support@summitpeaks.au">support@summitpeaks.au</a></p>
+  <p><a href="/privacy/">Privacy policy</a> · <a href="/terms/">Terms of use</a> · <a href="/support/">Support</a> · <a href="/delete-account/">Delete your account</a></p>
+</footer>
+</body>
+</html>

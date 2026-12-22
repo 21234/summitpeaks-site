@@ -1,0 +1,110 @@
+// Turns a hike's track into the parts to print: land, trail and frame (text is added on
+// the page, which has the font). No browser code here, so a script can check it.
+import { GRID, project, unproject, hexesOnTrack, hexCentre, makeShape, fitShape, corners, terrainMesh, trailMesh, clipPath, nearTrail, frameMesh, frameEdges, densify } from "./mesh.js";
+
+export const COLOURS = { Terrain: "#9DB58A", Trail: "#C2541F", Frame: "#F2EEE6", Text: "#2F5D50" };
+export const BASE_MM = 3; // solid plinth under the lowest land
+export const TRAIL_W = 1.3;
+const STEP = 0.6; // mm between land points
+
+/** AWS Terrain Tiles ("terrarium"): free, no key, the same land data as the app. */
+export const tileUrl = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
+
+const tx = (lng, z) => ((lng + 180) / 360) * 2 ** z;
+const ty = (lat, z) => {
+  const r = (lat * Math.PI) / 180;
+  return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z;
+};
+
+/**
+ * Loads the tiles covering a box and returns height(lng, lat) in metres.
+ * readTile(url) must give the tile's 256 x 256 RGBA pixels.
+ */
+export async function loadTerrain([w, s, e, n], z, readTile) {
+  while (z > 9 && (Math.floor(tx(e, z)) - Math.floor(tx(w, z)) + 1) * (Math.floor(ty(s, z)) - Math.floor(ty(n, z)) + 1) > 64) z--;
+  const x0 = Math.floor(tx(w, z)), x1 = Math.floor(tx(e, z)), y0 = Math.floor(ty(n, z)), y1 = Math.floor(ty(s, z));
+  const W = (x1 - x0 + 1) * 256, H = (y1 - y0 + 1) * 256;
+  const m = new Float32Array(W * H);
+  const jobs = [];
+  for (let x = x0; x <= x1; x++)
+    for (let y = y0; y <= y1; y++)
+      jobs.push(
+        readTile(tileUrl(z, x, y)).then((px) => {
+          for (let j = 0; j < 256; j++)
+            for (let i = 0; i < 256; i++) {
+              const k = (j * 256 + i) * 4;
+              m[((y - y0) * 256 + j) * W + (x - x0) * 256 + i] = px[k] * 256 + px[k + 1] + px[k + 2] / 256 - 32768;
+            }
+        }),
+      );
+  await Promise.all(jobs);
+  return {
+    zoom: z,
+    tiles: jobs.length,
+    height(lng, lat) {
+      const fx = Math.min(W - 1.001, Math.max(0, (tx(lng, z) - x0) * 256 - 0.5));
+      const fy = Math.min(H - 1.001, Math.max(0, (ty(lat, z) - y0) * 256 - 0.5));
+      const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
+      const a = m[j * W + i], b = m[j * W + i + 1], c = m[(j + 1) * W + i], d = m[(j + 1) * W + i + 1];
+      return Math.max(0, a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v);
+    },
+  };
+}
+
+/**
+ * opts: track ([lng, lat] points), kind ("hex" | "square"), sizeMm, exag, trail ("raised" | "groove"),
+ * frame (bool), tiles (bool: fixed grid of 10 km hexes that join), readTile.
+ * Returns { pieces: [{ id, label, shape, offset, parts, textSpots }], zoom, tiles }.
+ */
+export async function makeModel(o) {
+  const xy = o.track.map(([lng, lat]) => project(lng, lat));
+  const shapes = o.tiles
+    ? hexesOnTrack(xy).map(([q, r]) => Object.assign(makeShape("hex", ...hexCentre(q, r), GRID.acrossM / 2, o.sizeMm), { id: `${q}_${r}`, label: `Tile ${q},${r}` }))
+    : [Object.assign(fitShape(o.kind, xy, o.sizeMm), { id: "fit", label: "Your hike" })];
+  // The land data's detail to match the print's.
+  const mPerStep = STEP / shapes[0].s;
+  const zoom = o.tiles ? 12 : mPerStep < 28 ? 13 : 12;
+  let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+  for (const sh of shapes)
+    for (const [X, Y] of corners(sh)) {
+      const [lng, lat] = unproject(sh.cx + X / sh.s, sh.cy + Y / sh.s);
+      w = Math.min(w, lng); e = Math.max(e, lng); s = Math.min(s, lat); n = Math.max(n, lat);
+    }
+  const land = await loadTerrain([w - 0.002, s - 0.002, e + 0.002, n + 0.002], zoom, o.readTile);
+  const elev = (x, y) => land.height(...unproject(x, y));
+
+  const frameW = o.frame && !o.tiles ? Math.max(7, o.sizeMm * 0.06) : 0;
+  const pieces = shapes.map((sh) => {
+    // Fit: the lowest land sits on the plinth. Tiles: sea level does, so neighbours match.
+    let low = 0;
+    if (!o.tiles) {
+      low = Infinity;
+      for (let i = 0; i <= 40; i++)
+        for (let j = 0; j <= 40; j++) low = Math.min(low, elev(sh.cx + ((i / 20 - 1) * sh.half), sh.cy + ((j / 20 - 1) * sh.half)));
+    }
+    const zOf = (X, Y) => BASE_MM + Math.max(0, elev(sh.cx + X / sh.s, sh.cy + Y / sh.s) - low) * sh.s * o.exag;
+    const local = densify(xy.map(([x, y]) => [(x - sh.cx) * sh.s, (y - sh.cy) * sh.s]), 2);
+    let zAt = zOf;
+    if (o.trail === "groove") {
+      // Uses the whole track (not just this tile's part) so a groove lines up across a tile edge.
+      const dist = nearTrail([local], TRAIL_W);
+      zAt = (X, Y) => {
+        const z = zOf(X, Y), d = dist(X, Y);
+        return d > TRAIL_W / 2 + STEP ? z : z - 0.8 * Math.min(1, (TRAIL_W / 2 + STEP - d) / STEP);
+      };
+    }
+    const parts = [{ ...terrainMesh(sh, zAt, STEP), color: COLOURS.Terrain }];
+    if (o.trail === "raised") {
+      const runs = clipPath(sh, local, TRAIL_W / 2 + 0.4);
+      if (runs.length) parts.push({ ...trailMesh(runs, zOf, { width: TRAIL_W }), color: COLOURS.Trail });
+    }
+    let textSpots = [];
+    if (frameW) {
+      parts.push({ ...frameMesh(sh, frameW, BASE_MM + 2.5), color: COLOURS.Frame });
+      textSpots = frameEdges(sh, frameW).map((t) => ({ ...t, z: BASE_MM + 2.5, size: frameW * 0.5 }));
+    }
+    const [ox, oy] = [(sh.cx - shapes[0].cx) * sh.s, (sh.cy - shapes[0].cy) * sh.s];
+    return { id: sh.id, label: sh.label, shape: sh, offset: [ox, oy], parts, textSpots };
+  });
+  return { pieces, zoom: land.zoom, tiles: land.tiles };
+}
