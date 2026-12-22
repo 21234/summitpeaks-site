@@ -145,11 +145,23 @@ function layoutText(model) {
     if (pc.frame) { lines.push(`${pc.label}: ${Math.round(pc.size[0])} x ${Math.round(pc.size[1])} mm. Glue the frame parts end to end round the tiles.`); continue; }
     lines.push(`${pc.label.padEnd(14)} ${pc.around ? "around" : "trail "}  ${Math.round(Math.abs(x))} mm ${x < 0 ? "west" : "east"}, ${Math.round(Math.abs(y))} mm ${y < 0 ? "south" : "north"}`);
   }
+  lines.push("", "Land heights: AWS Terrain Tiles (Mapzen), including Geoscience Australia data, Commonwealth of Australia.");
+  if (model.cover) lines.push("Water and bush: OpenMapTiles, OpenStreetMap contributors (ODbL), via OpenFreeMap.");
   return lines.join("\r\n") + "\r\n";
 }
 const areaText = (km) => (km ? `${km} km across` : "fit my track");
 const AREAS = [0, 3, 5, 7.5, 10, 15, 20];
-const settings = { kind: "hex", areaKm: 0, sizeMm: 150, exag: 1.5, trail: "raised", frame: true, tiles: false, ring: 0, add: [], drop: [] };
+const settings = { kind: "hex", areaKm: 0, sizeMm: 150, exag: 1.5, trail: "raised", frame: true, cover: true, tiles: false, ring: 0, add: [], drop: [] };
+
+// Water and bush map tiles (OpenFreeMap), fetched once each.
+const coverCache = new Map();
+const readCover = {
+  fetchJson: (url) => fetch(url).then((r) => r.json()),
+  fetchBytes(url) {
+    if (!coverCache.has(url)) coverCache.set(url, fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
+    return coverCache.get(url);
+  },
+};
 
 const tileCache = new Map();
 function readTile(url) {
@@ -257,6 +269,7 @@ function openHike(hike, isDemo) {
     seg("Size across", "sizeMm", [[100, "10 cm"], [150, "15 cm"], [200, "20 cm"]]),
     seg("Height", "exag", [[1, "True"], [1.5, "1.5×"], [2, "2×"], [3, "3×"]]),
     seg("Trail", "trail", [["raised", "Raised"], ["groove", "Groove"]]),
+    check("cover", "Water and bush in colour", "Sea, lakes and dams in blue, bush in dark green and cleared land in tan, as thin colour layers in the 3MF. The STL stays one colour."),
     check("frame", "Frame with the hike's details", "Name, date, distance, climb and time along the front edges. With tiles, it goes round the whole group, in parts that fit a 24 cm print bed."),
     check("tiles", "Tiles that join up", "A fixed grid of 10 km hexagons across SEQ. Prints from different hikes fit together like a map."),
     ringSeg,
@@ -318,7 +331,7 @@ function openHike(hike, isDemo) {
     try {
       await new Promise((r) => setTimeout(r, 30));
       const t0 = performance.now();
-      const [model] = await Promise.all([makeModel({ track: coords, readTile, cache: tileParts, ...settings }), loadFont()]);
+      const [model] = await Promise.all([makeModel({ track: coords, readTile, readCover, cache: tileParts, ...settings }), loadFont()]);
       if (mine !== job) return;
       const lines = [hike.title, dateText(hike.started_at), [kmText(hike.distance_m), hike.climb_m != null ? `${hike.climb_m} m up` : null, timeText(hike.moving_s)].filter(Boolean).join(" · ")];
       for (const pc of model.pieces)
@@ -342,22 +355,22 @@ function openHike(hike, isDemo) {
       const parts = model.pieces[0].parts;
       dl.append(
         btn("3MF (multi-colour)", "go", () => save(to3mf(parts, hike.title), `${base}.3mf`)),
-        btn("STL", "go", () => save(toStl(parts, hike.title), `${base}.stl`)),
+        btn("STL", "go", () => save(toStl(solid(parts), hike.title), `${base}.stl`)),
       );
       const size = model.pieces[0].shape.sizeMm + (settings.frame ? 2 * Math.max(7, settings.sizeMm * 0.06) : 0);
-      extra.append(el("p", { class: "fine", text: `About ${Math.round(size / 10)} cm across and ${tallest(parts)} cm tall. The 3MF keeps the land, trail${settings.frame ? ", frame and lettering" : ""} as separate parts, so a multi-colour printer can give each its own colour.` }));
+      extra.append(el("p", { class: "fine", text: `About ${Math.round(size / 10)} cm across and ${tallest(parts)} cm tall. The 3MF keeps the land, ${model.cover ? "water, bush, " : ""}trail${settings.frame ? ", frame and lettering" : ""} as separate parts, so a multi-colour printer can give each its own colour.` }));
     } else {
       const n = model.pieces.filter((pc) => !pc.frame).length, nf = model.pieces.length - n;
       dl.append(
         btn(`All ${n} tile${n === 1 ? "" : "s"}${nf ? ` + frame` : ""} (zip)`, "go", () =>
           save(
-            zip([{ name: "where-each-tile-goes.txt", data: new TextEncoder().encode(layoutText(model)) }, ...model.pieces.flatMap((pc) => [{ name: `${base}-${pc.frame ? "" : "tile-"}${pc.id}.3mf`, data: to3mf(pc.parts, `${hike.title} ${pc.label}`) }, { name: `${base}-${pc.frame ? "" : "tile-"}${pc.id}.stl`, data: toStl(pc.parts, `${hike.title} ${pc.label}`) }])]),
+            zip([{ name: "where-each-tile-goes.txt", data: new TextEncoder().encode(layoutText(model)) }, ...model.pieces.flatMap((pc) => [{ name: `${base}-${pc.frame ? "" : "tile-"}${pc.id}.3mf`, data: to3mf(pc.parts, `${hike.title} ${pc.label}`) }, { name: `${base}-${pc.frame ? "" : "tile-"}${pc.id}.stl`, data: toStl(solid(pc.parts), `${hike.title} ${pc.label}`) }])]),
             `${base}-tiles.zip`,
           ),
         ),
       );
       extra.append(
-        el("ul", { class: "tiles" }, model.pieces.map((pc) => el("li", {}, el("b", { text: pc.label + (pc.frame ? ` · ${Math.round(pc.size[0] / 10)} × ${Math.round(pc.size[1] / 10)} cm` : pc.around ? " · around" : " · trail") }), btn("3MF", "plain", () => save(to3mf(pc.parts, `${hike.title} ${pc.label}`), `${base}-${pc.frame ? "" : "tile-"}${pc.id}.3mf`)), btn("STL", "plain", () => save(toStl(pc.parts, `${hike.title} ${pc.label}`), `${base}-${pc.frame ? "" : "tile-"}${pc.id}.stl`))))),
+        el("ul", { class: "tiles" }, model.pieces.map((pc) => el("li", {}, el("b", { text: pc.label + (pc.frame ? ` · ${Math.round(pc.size[0] / 10)} × ${Math.round(pc.size[1] / 10)} cm` : pc.around ? " · around" : " · trail") }), btn("3MF", "plain", () => save(to3mf(pc.parts, `${hike.title} ${pc.label}`), `${base}-${pc.frame ? "" : "tile-"}${pc.id}.3mf`)), btn("STL", "plain", () => save(toStl(solid(pc.parts), `${hike.title} ${pc.label}`), `${base}-${pc.frame ? "" : "tile-"}${pc.id}.stl`))))),
         el("p", { class: "fine", text: "Each tile covers 10 km across, and its height starts from sea level, so tiles from any of your hikes join up when printed at the same size and height. The tile number is its place on the grid. Tap a pale space in the preview to add that tile, or tap an added tile to take it away." }),
       );
     }
@@ -365,6 +378,9 @@ function openHike(hike, isDemo) {
   refresh();
   build();
 }
+
+/** The STL is one colour: leave out the colour layers (they sit inside the land). */
+const solid = (parts) => parts.filter((p) => !p.cover);
 
 function tallest(parts) {
   let z = 0;
@@ -450,7 +466,7 @@ function setupView(view, onTap) {
           g.setAttribute("position", new THREE.BufferAttribute(p.positions, 3));
           g.setIndex(new THREE.BufferAttribute(p.index, 1));
           g.computeVertexNormals();
-          const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: pc.around ? new THREE.Color(p.color).lerp(new THREE.Color("#ffffff"), 0.18) : p.color, roughness: 0.85, flatShading: p.name !== "Terrain" }));
+          const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: pc.around ? new THREE.Color(p.color).lerp(new THREE.Color("#ffffff"), 0.18) : p.color, roughness: 0.85, flatShading: !p.cover && p.name !== "Terrain", ...(p.cover ? { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 } : {}) }));
           mesh.position.set(pc.offset[0], pc.offset[1], 0);
           if (pc.key) mesh.userData = { key: pc.key, kind: pc.around ? "around" : "trail" };
           group.add(mesh);

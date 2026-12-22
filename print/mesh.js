@@ -153,7 +153,74 @@ export function terrainMesh(shape, zAt, stepMm = 0.6) {
     for (let i = N; i > 0; i--) loop.push(at(i, N));
     for (let j = N; j > 0; j--) loop.push(at(0, j));
   }
+  // The first `top` triangles are the land's surface (used for colour layers).
+  const top = m.t.length / 3;
   closeDown(m, loop);
+  return { ...m.done(), top };
+}
+
+/**
+ * A thin colour layer on the land: every surface triangle whose middle is of class
+ * `value` (classOf(x, y) in mm), as a closed skin `depth` mm thick that follows the
+ * land. Slicers give the overlap to the later part, so it shows on top. Null if none.
+ */
+export function coverMesh(terrain, classOf, value, name, depth = 0.6, lift = 0.02) {
+  const P = terrain.positions, T = terrain.index;
+  const m = new Mesh(name);
+  const up = new Map(), down = new Map();
+  const pair = (i) => {
+    if (!up.has(i)) {
+      up.set(i, m.v(P[i * 3], P[i * 3 + 1], P[i * 3 + 2] + lift));
+      down.set(i, m.v(P[i * 3], P[i * 3 + 1], Math.max(0.2, P[i * 3 + 2] - depth)));
+    }
+  };
+  // Which surface triangles are in the layer.
+  const on = new Uint8Array(terrain.top);
+  let n = 0;
+  for (let t = 0; t < terrain.top; t++) {
+    const a = T[t * 3], b = T[t * 3 + 1], c = T[t * 3 + 2];
+    const x = (P[a * 3] + P[b * 3] + P[c * 3]) / 3, y = (P[a * 3 + 1] + P[b * 3 + 1] + P[c * 3 + 1]) / 3;
+    if (classOf(x, y) === value) (on[t] = 1), n++;
+  }
+  // Specks smaller than about 5 mm² can't be printed in their own colour.
+  if (n < 30) return null;
+  // Where two patches only touch at a point, fill in round that point so the skin stays
+  // one closed piece there (a few triangles, so the layer barely changes).
+  const around = new Map();
+  for (let t = 0; t < terrain.top; t++)
+    for (let k = 0; k < 3; k++) {
+      const v = T[t * 3 + k];
+      if (!around.has(v)) around.set(v, []);
+      around.get(v).push(t);
+    }
+  for (let pass = 0; pass < 20; pass++) {
+    const out = new Map();
+    const es = new Set();
+    for (let t = 0; t < terrain.top; t++) if (on[t]) for (let k = 0; k < 3; k++) es.add(`${T[t * 3 + k]},${T[t * 3 + ((k + 1) % 3)]}`);
+    for (const e of es) {
+      const [u, v] = e.split(",");
+      if (!es.has(`${v},${u}`)) out.set(u, (out.get(u) ?? 0) + 1);
+    }
+    const pinch = [...out].filter(([, c]) => c > 1).map(([v]) => Number(v));
+    if (!pinch.length) break;
+    for (const v of pinch) for (const t of around.get(v)) if (!on[t]) (on[t] = 1), n++;
+  }
+  const edges = new Map();
+  for (let t = 0; t < terrain.top; t++) {
+    if (!on[t]) continue;
+    const a = T[t * 3], b = T[t * 3 + 1], c = T[t * 3 + 2];
+    pair(a); pair(b); pair(c);
+    m.f(up.get(a), up.get(b), up.get(c));
+    m.f(down.get(a), down.get(c), down.get(b));
+    for (const [u, v] of [[a, b], [b, c], [c, a]]) edges.set(`${u},${v}`, [u, v]);
+  }
+  // Walls where a layer triangle has no layer neighbour across an edge.
+  for (const [k, [u, v]] of edges) {
+    if (edges.has(`${v},${u}`)) continue;
+    m.f(up.get(v), up.get(u), down.get(u));
+    m.f(up.get(v), down.get(u), down.get(v));
+    void k;
+  }
   return m.done();
 }
 

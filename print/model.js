@@ -1,8 +1,9 @@
 // Turns a hike's track into the parts to print: land, trail and frame (text is added on
 // the page, which has the font). No browser code here, so a script can check it.
-import { GRID, project, unproject, hexesOnTrack, hexCentre, makeShape, fitShape, corners, terrainMesh, trailMesh, clipPath, nearTrail, frameMesh, frameEdges, densify, groupFrame } from "./mesh.js";
+import { GRID, project, unproject, hexesOnTrack, hexCentre, makeShape, fitShape, corners, terrainMesh, trailMesh, clipPath, nearTrail, frameMesh, frameEdges, densify, groupFrame, coverMesh } from "./mesh.js";
+import { loadCover, BUSH, WATER } from "./cover.js";
 
-export const COLOURS = { Terrain: "#9DB58A", Trail: "#C2541F", Frame: "#F2EEE6", Text: "#2F5D50" };
+export const COLOURS = { Terrain: "#9DB58A", Trail: "#C2541F", Frame: "#F2EEE6", Text: "#2F5D50", Cleared: "#CDBB8A", Bush: "#4E7A43", Water: "#3F86C6" };
 export const BASE_MM = 3; // solid plinth under the lowest land
 export const TRAIL_W = 1.3;
 const STEP = 0.6; // mm between land points
@@ -104,12 +105,17 @@ export async function makeModel(o) {
       const [lng, lat] = unproject(sh.cx + X / sh.s, sh.cy + Y / sh.s);
       w = Math.min(w, lng); e = Math.max(e, lng); s = Math.min(s, lat); n = Math.max(n, lat);
     }
-  const land = await loadTerrain([w - 0.002, s - 0.002, e + 0.002, n + 0.002], zoom, o.readTile);
+  const box = [w - 0.002, s - 0.002, e + 0.002, n + 0.002];
+  // Water and bush (colour prints): loaded alongside the land.
+  const [land, cover] = await Promise.all([
+    loadTerrain(box, zoom, o.readTile),
+    o.cover && o.readCover ? loadCover(box, o.tiles ? 12 : 13, o.readCover) : null,
+  ]);
   const elev = (x, y) => land.height(...unproject(x, y));
 
   const frameW = o.frame && !o.tiles ? Math.max(7, o.sizeMm * 0.06) : 0;
   const pieces = shapes.map((sh) => {
-    const ck = o.tiles && o.cache ? `${sh.id}|${o.sizeMm}|${o.exag}|${o.trail}` : null;
+    const ck = o.tiles && o.cache ? `${sh.id}|${o.sizeMm}|${o.exag}|${o.trail}|${cover ? "c" : ""}` : null;
     if (ck && o.cache.has(ck)) {
       const [ox, oy] = [(sh.cx - shapes[0].cx) * sh.s, (sh.cy - shapes[0].cy) * sh.s];
       return { id: sh.id, key: sh.key, label: sh.label, around: !!sh.around, shape: sh, offset: [ox, oy], parts: o.cache.get(ck).map((p) => ({ ...p })), textSpots: [] };
@@ -132,7 +138,15 @@ export async function makeModel(o) {
         return d > TRAIL_W / 2 + STEP ? z : z - 0.8 * Math.min(1, (TRAIL_W / 2 + STEP - d) / STEP);
       };
     }
-    const parts = [{ ...terrainMesh(sh, zAt, STEP), color: COLOURS.Terrain }];
+    const ground = terrainMesh(sh, zAt, STEP);
+    const parts = [{ ...ground, color: cover ? COLOURS.Cleared : COLOURS.Terrain }];
+    if (cover) {
+      const classOf = (X, Y) => cover.at(...unproject(sh.cx + X / sh.s, sh.cy + Y / sh.s));
+      const bush = coverMesh(ground, classOf, BUSH, "Bush");
+      const water = coverMesh(ground, classOf, WATER, "Water");
+      if (bush) parts.push({ ...bush, color: COLOURS.Bush, cover: true });
+      if (water) parts.push({ ...water, color: COLOURS.Water, cover: true });
+    }
     if (o.trail === "raised") {
       const runs = clipPath(sh, local, TRAIL_W / 2 + 0.4);
       if (runs.length) parts.push({ ...trailMesh(runs, zOf, { width: TRAIL_W }), color: COLOURS.Trail });
@@ -169,5 +183,5 @@ export async function makeModel(o) {
       }
     }
   }
-  return { pieces, spare, zoom: land.zoom, tiles: land.tiles };
+  return { pieces, spare, zoom: land.zoom, tiles: land.tiles, cover: cover ? { z: cover.z, tiles: cover.tiles, share: cover.share } : null };
 }
