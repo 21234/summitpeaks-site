@@ -53,14 +53,22 @@ export async function loadTerrain([w, s, e, n], z, readTile) {
 
 /**
  * opts: track ([lng, lat] points), kind ("hex" | "square"), sizeMm, exag, trail ("raised" | "groove"),
- * frame (bool), tiles (bool: fixed grid of 10 km hexes that join), readTile.
+ * frame (bool), tiles (bool: fixed grid of 10 km hexes that join), areaKm (0 = fit the track,
+ * else how much land across, centred on the hike, never less than the track needs), readTile.
  * Returns { pieces: [{ id, label, shape, offset, parts, textSpots }], zoom, tiles }.
  */
+/** How much land to show: fit the track, or a set width centred on it (but never cutting the track). */
+export function areaShape(kind, xy, sizeMm, areaKm) {
+  const fit = fitShape(kind, xy, sizeMm);
+  const half = (areaKm || 0) * 500;
+  return half > fit.half ? makeShape(kind, fit.cx, fit.cy, half, sizeMm) : fit;
+}
+
 export async function makeModel(o) {
   const xy = o.track.map(([lng, lat]) => project(lng, lat));
   const shapes = o.tiles
     ? hexesOnTrack(xy).map(([q, r]) => Object.assign(makeShape("hex", ...hexCentre(q, r), GRID.acrossM / 2, o.sizeMm), { id: `${q}_${r}`, label: `Tile ${q},${r}` }))
-    : [Object.assign(fitShape(o.kind, xy, o.sizeMm), { id: "fit", label: "Your hike" })];
+    : [Object.assign(areaShape(o.kind, xy, o.sizeMm, o.areaKm), { id: "fit", label: "Your hike" })];
   // The land data's detail to match the print's.
   const mPerStep = STEP / shapes[0].s;
   const zoom = o.tiles ? 12 : mPerStep < 28 ? 13 : 12;

@@ -60,6 +60,10 @@
   .pr .seg button { color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; font-size: 14px; }
   .pr .seg button[aria-pressed=true] { border-color: var(--green); background: var(--green-soft); font-weight: 700; }
   .pr .seg button[disabled] { opacity: .45; cursor: default; }
+  .pr .area input[type=range] { width: 100%; accent-color: var(--green); margin: 4px 0 0; }
+  .pr .area output { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); margin-left: 4px; }
+  .pr .area-ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .pr .area .fine { display: block; margin-top: 4px; }
   .pr label.check { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
   .pr label.check small { display: block; color: var(--muted); }
   .pr .downloads { display: flex; flex-wrap: wrap; gap: 8px; }

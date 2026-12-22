@@ -137,7 +137,9 @@ async function loadOne(id) {
 
 // ---- Making the model ----
 
-const settings = { kind: "hex", sizeMm: 150, exag: 1.5, trail: "raised", frame: true, tiles: false };
+const areaText = (km) => (km ? `${km} km across` : "fit my track");
+const AREAS = [0, 3, 5, 7.5, 10, 15, 20];
+const settings = { kind: "hex", areaKm: 0, sizeMm: 150, exag: 1.5, trail: "raised", frame: true, tiles: false };
 
 const tileCache = new Map();
 function readTile(url) {
@@ -222,10 +224,24 @@ function openHike(hike, isDemo) {
     );
   const check = (key, label, help) =>
     el("label", { class: "check" }, el("input", { type: "checkbox", "data-key": key, on: { change: (e) => set(key, e.target.checked) } }), el("span", {}, label, el("small", { text: help })));
+  const areaOut = el("output", { class: "area-val" });
+  const areaIn = el("input", {
+    type: "range", min: "0", max: String(AREAS.length - 1), step: "1", "aria-label": "Area of land",
+    on: { input: (e) => { areaOut.textContent = areaText(AREAS[+e.target.value]); }, change: (e) => set("areaKm", AREAS[+e.target.value]) },
+  });
+  const area = el(
+    "div",
+    { class: "area" },
+    el("h3", {}, "Area ", areaOut),
+    areaIn,
+    el("div", { class: "area-ticks", "aria-hidden": "true" }, ...["Fit my track", "5 km", "10 km", "20 km"].map((t) => el("span", { text: t }))),
+    el("small", { class: "fine", text: "How much land around your hike. Bigger areas show the whole mountain or range, with your track on it." }),
+  );
   const opts = el(
     "div",
     { class: "opts" },
     seg("Shape", "kind", [["hex", "Hexagon"], ["square", "Square"]]),
+    area,
     seg("Size across", "sizeMm", [[100, "10 cm"], [150, "15 cm"], [200, "20 cm"]]),
     seg("Height", "exag", [[1, "True"], [1.5, "1.5×"], [2, "2×"], [3, "3×"]]),
     seg("Trail", "trail", [["raised", "Raised"], ["groove", "Groove"]]),
@@ -249,6 +265,9 @@ function openHike(hike, isDemo) {
         b.disabled = settings.tiles && key === "kind" && b.dataset.v === "square";
       }
     }
+    areaIn.value = String(Math.max(0, AREAS.indexOf(settings.areaKm)));
+    areaIn.disabled = settings.tiles;
+    areaOut.textContent = settings.tiles ? "10 km tiles" : areaText(settings.areaKm);
     for (const c of opts.querySelectorAll("input[type=checkbox]")) {
       c.checked = settings[c.dataset.key];
       if (c.dataset.key === "frame") c.disabled = settings.tiles;
