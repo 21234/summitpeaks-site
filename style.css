@@ -130,6 +130,17 @@ ol li, ul li { margin: 4px 0; }
   .js .reveal.in { opacity: 1; transform: none; }
 }
 
+/* --- Share, 3D print, questions --- */
+.new, .print3d, .faq { margin: 36px 0; }
+.new h2, .print3d h2, .faq h2 { font-size: 26px; margin: 0 0 4px; }
+.new .features { margin: 16px 0 0; }
+.print-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+.print-pics figure { margin: 0; text-align: center; color: var(--muted); font-size: 14px; }
+.print-pics img { display: block; width: 100%; height: auto; border-radius: 12px; background: #e4eeea; }
+@media (max-width: 560px) { .print-pics { grid-template-columns: 1fr 1fr; } .print-pics figure:last-child { grid-column: span 2; } }
+.ticks { padding-left: 22px; }
+.faq details p { margin: 8px 0 4px; color: var(--muted); }
+
 /* --- Beta --- */
 .join { color: var(--bg); text-decoration: none; padding: 12px 26px; font-size: 18px; transition: background-color .2s; }
 .join:hover { background: var(--green-dark); }
