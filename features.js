@@ -175,16 +175,4 @@
     }, { rootMargin: "300px" });
     near.observe(box);
   }
-
-  // --- Phones: a "Join the free beta" bar once the top button has scrolled away (hidden from the beta section down). ---
-  const stick = document.querySelector(".stick-join"), hero = document.querySelector(".hero2"), betaBox = document.getElementById("beta");
-  if (stick && hero && betaBox) {
-    const set = () => {
-      // Past the top button, and the beta section not yet in view (from there on down it stays away).
-      const on = hero.getBoundingClientRect().bottom < 0 && betaBox.getBoundingClientRect().top > innerHeight - 120;
-      if (on === stick.classList.contains("on")) return;
-      stick.classList.toggle("on", on); stick.setAttribute("aria-hidden", on ? "false" : "true"); stick.tabIndex = on ? 0 : -1;
-    };
-    addEventListener("scroll", set, { passive: true }); addEventListener("resize", set); set();
-  }
 })();

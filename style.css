@@ -306,12 +306,6 @@ html, body { overflow-x: clip; }
 
 /* Beta: what testers get, phone join bar, /beta/ short link */
 .b-get { color: #cfe0da; font-size: 15px; margin: 6px 0 16px; max-width: 46ch; }
-.stick-join { display: none; }
-@media (max-width: 759px) {
-  .stick-join { display: flex; position: fixed; z-index: 50; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); min-height: 52px; align-items: center; justify-content: center; border-radius: 999px; background: #e0662a; color: #fff; font-weight: 800; font-size: 17px; text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.28); transform: translateY(140%); opacity: 0; transition: transform .3s, opacity .3s; pointer-events: none; }
-  .stick-join.on { transform: none; opacity: 1; pointer-events: auto; }
-}
-@media (prefers-reduced-motion: reduce) { .stick-join { transition: none; } }
 .go-beta { padding: 40px 0; }
 
 /* Share examples gallery */
