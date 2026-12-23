@@ -296,3 +296,10 @@ body:has(.home) header.top .wrap { max-width: 1160px; }
 .eyebrow { margin: 0 0 6px; color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 @media (prefers-color-scheme: dark) { .eyebrow { color: #f0a273; } }
 @media (max-width: 560px) { .print-pics figure:last-child img { aspect-ratio: 2.2; object-fit: cover; } }
+html, body { overflow-x: clip; }
+@media (max-width: 600px) {
+  .home .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 12px calc(-1 * max(5vw, 16px)) 0; padding: 0 max(5vw, 16px); }
+  .home .chips::-webkit-scrollbar { display: none; }
+  .home .chips button { flex: none; }
+  .home .peakmap { height: 380px; }
+}

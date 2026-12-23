@@ -105,10 +105,34 @@
       bounds: [[152.25, -28.45], [153.6, -26.2]],
       fitBoundsOptions: { padding: 24 },
       cooperativeGestures: true, // one finger scrolls the page, two move the map
-      attributionControl: { compact: false },
+      attributionControl: { compact: true },
       maxZoom: 14,
     });
     map.addControl(new gl.NavigationControl({ showCompass: false }), "top-right");
+    // The same Queensland topo map and hill shading the app uses, laid over the street map.
+    // If the topo tiles can't load, the street map underneath still shows.
+    map.on("load", () => {
+      // Keep the credits folded behind the (i) on small screens so they don't cover the map.
+      if (box.clientWidth < 600) box.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+      const layers = map.getStyle().layers;
+      const under = layers.find((l) => l.type === "symbol")?.id;
+      // Zoomed out, the plain street map reads better; from zoom 9 the topo takes over, with its own labels.
+      layers.filter((l) => l.type === "symbol").forEach((l) => map.setLayerZoomRange(l.id, l.minzoom ?? 0, 9));
+      map.addSource("topo", {
+        type: "raster", tileSize: 256, maxzoom: 16,
+        tiles: ["https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Basemaps/QldMap_Topo/MapServer/tile/{z}/{y}/{x}"],
+        attribution: "Topographic map © State of Queensland (QldMap Topo), CC BY 4.0",
+      });
+      map.addLayer({ id: "topo", type: "raster", source: "topo", minzoom: 9,
+        paint: dark ? { "raster-brightness-max": 0.8, "raster-contrast": 0.05 } : {} }, under);
+      map.addSource("dem", {
+        type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 12,
+        tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+        attribution: "Terrain: Mapzen Terrain Tiles on AWS",
+      });
+      map.addLayer({ id: "hills", type: "hillshade", source: "dem", minzoom: 9,
+        paint: { "hillshade-exaggeration": 0.45, "hillshade-shadow-color": dark ? "#000000" : "#4A524D", "hillshade-highlight-color": "#ffffff" } }, under);
+    });
     const popup = new gl.Popup({ offset: 14, closeButton: false });
     const items = PEAKS.map(([name, height, area, lng, lat]) => {
       const pin = document.createElement("button");
