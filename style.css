@@ -276,7 +276,13 @@ main.wrap:has(.home) { max-width: none; padding: 0; margin: 0; border: 0; border
 .a-hikes span { color: var(--muted); font-size: 14px; }
 .a-print { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--green); color: var(--bg); font-weight: 700; font-size: 15px; text-decoration: none; }
 .a-print:hover { background: var(--green-dark); }
-.a-links { padding-left: 20px; }
+.a-links { list-style: none; padding: 0; margin: 12px 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.a-links li { margin: 0; border-top: 1px solid var(--line); }
+.a-links li:first-child { border-top: 0; }
+.a-links a { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; color: var(--text); text-decoration: none; }
+.a-links a::after { content: "›"; color: var(--muted); font-size: 22px; }
+.a-links a:hover { background: var(--green-soft); }
+.a-links a[href^="/delete-account"] { color: var(--accent); }
 header.top nav { align-items: center; }
 header.top nav a[href="/account/"] { order: 9; background: #fff; color: #2f5d50; font-weight: 700; padding: 6px 14px; border-radius: 999px; }
 header.top nav a[href="/account/"]:hover { color: #22463c; text-decoration: none; background: #e4eeea; }
