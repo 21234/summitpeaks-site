@@ -282,3 +282,11 @@ header.top nav a[href="/account/"] { order: 9; background: #fff; color: #2f5d50;
 header.top nav a[href="/account/"]:hover { color: #22463c; text-decoration: none; background: #e4eeea; }
 .a-stats span { display: block; line-height: 1.3; }
 @media (max-width: 560px) { header.top nav { flex-wrap: nowrap; gap: 10px; } header.top nav a[href="/terms/"] { display: none; } }
+
+/* Polish: header lines up with the wide home page, quick facts, section labels, phone print pictures */
+body:has(.home) header.top .wrap { max-width: 1160px; }
+.h-facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 26px 0 0; padding: 22px 0 0; border-top: 1px solid rgba(255,255,255,.16); color: #b9d0c8; font-size: 14px; }
+.h-facts b { display: block; color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+.eyebrow { margin: 0 0 6px; color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+@media (prefers-color-scheme: dark) { .eyebrow { color: #f0a273; } }
+@media (max-width: 560px) { .print-pics figure:last-child img { aspect-ratio: 2.2; object-fit: cover; } }
