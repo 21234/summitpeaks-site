@@ -313,3 +313,18 @@ html, body { overflow-x: clip; }
 }
 @media (prefers-reduced-motion: reduce) { .stick-join { transition: none; } }
 .go-beta { padding: 40px 0; }
+
+/* Share examples gallery */
+.share-row { display: block !important; }
+.gallery { display: grid; grid-auto-flow: column; grid-auto-columns: min(68vw, 260px); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px max(5vw, 16px) 18px; margin: 8px calc(-1 * max(5vw, 16px)) 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.gallery::-webkit-scrollbar { display: none; }
+.gallery figure { margin: 0; scroll-snap-align: center; text-align: center; }
+.gallery img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 18px; box-shadow: 0 16px 36px rgba(0,0,0,.22); transition: transform .25s ease; }
+.gallery figcaption { margin-top: 12px; font-weight: 600; font-size: 15px; }
+.gal-note { text-align: center; color: var(--muted); font-size: 13px; margin: 2px 0 28px; }
+@media (hover: hover) { .gallery img:hover { transform: translateY(-4px); } }
+@media (min-width: 860px) {
+  .gallery { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 280px)); justify-content: center; gap: clamp(20px, 3vw, 40px); overflow: visible; padding: 8px 0 18px; margin: 16px 0 0; }
+  .home .share-row .features { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+}
+@media (min-width: 860px) { .swipe-hint { display: none; } }
