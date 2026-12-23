@@ -176,12 +176,13 @@
     near.observe(box);
   }
 
-  // --- Phones: a "Join the free beta" bar once the top button has scrolled away (hidden again at the beta section). ---
+  // --- Phones: a "Join the free beta" bar once the top button has scrolled away (hidden from the beta section down). ---
   const stick = document.querySelector(".stick-join"), hero = document.querySelector(".hero2"), betaBox = document.getElementById("beta");
   if (stick && hero && betaBox && "IntersectionObserver" in window) {
     let past = false, atBeta = false;
     const set = () => { const on = past && !atBeta; stick.classList.toggle("on", on); stick.setAttribute("aria-hidden", on ? "false" : "true"); stick.tabIndex = on ? 0 : -1; };
     new IntersectionObserver(([e]) => { past = !e.isIntersecting && e.boundingClientRect.top < 0; set(); }).observe(hero);
-    new IntersectionObserver(([e]) => { atBeta = e.isIntersecting; set(); }, { rootMargin: "0px 0px 200px 0px" }).observe(betaBox);
+    // (and from there on down, so it never covers the questions or the footer)
+    new IntersectionObserver(([e]) => { atBeta = e.isIntersecting || e.boundingClientRect.top < 0; set(); }, { rootMargin: "0px 0px 200px 0px" }).observe(betaBox);
   }
 })();
