@@ -6,10 +6,10 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   // --- Phone: the screens are a swipeable strip; tabs and swipes keep each other in step. ---
-  const strip = document.querySelector(".screens");
-  const tabs = [...document.querySelectorAll(".tab")];
-  const dots = [...document.querySelectorAll(".dots i")];
-  const cap = document.querySelector(".cap");
+  const strip = document.querySelector(".show .screens");
+  const tabs = [...document.querySelectorAll(".show .tab")];
+  const dots = [...document.querySelectorAll(".show .dots i")];
+  const cap = document.querySelector(".show .cap");
   const bar = document.querySelector(".tabs");
   let current = -1;
 
