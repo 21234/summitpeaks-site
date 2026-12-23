@@ -67,7 +67,7 @@
 
   // --- Small live map. The map program only downloads when you scroll near it. ---
   const PEAKS = [
-    ["Mount Barney", 1359, "Scenic Rim", 152.68675, -28.28151],
+    ["Mount Barney East Peak", 1351, "Scenic Rim", 152.69844, -28.28059],
     ["Mount Maroon", 966, "Scenic Rim", 152.72852, -28.2094],
     ["Mount Superbus", 1371, "Main Range", 152.46034, -28.21845],
     ["Mount Mitchell", 1168, "Main Range", 152.39972, -28.06306],

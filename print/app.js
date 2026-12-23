@@ -76,7 +76,7 @@ function signIn(error) {
     pass,
     go,
   );
-  show(form, el("p", { class: "msg" }, "No hikes yet? Record one in the app, or ", el("a", { href: "/print/?demo" , text: "try a sample hike on Mount Barney" }), "."));
+  show(form, el("p", { class: "msg" }, "No hikes yet? Record one in the app, or ", el("a", { href: "/print/?demo" , text: "try a sample hike on Mount Barney East Peak" }), "."));
 }
 
 const signOut = () =>
@@ -97,7 +97,7 @@ async function listHikes() {
   if (!data.length)
     return show(
       el("p", {}, "You haven't recorded any hikes yet. In the app, tap ", el("b", { text: "Record a hike" }), " on the map, and it will show up here."),
-      el("p", {}, el("a", { href: "/print/?demo", text: "Try a sample hike on Mount Barney" })),
+      el("p", {}, el("a", { href: "/print/?demo", text: "Try a sample hike on Mount Barney East Peak" })),
       signOut(),
     );
   const peaks = await names(data);
