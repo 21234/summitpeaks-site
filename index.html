@@ -32,14 +32,23 @@
   </div>
 </header>
 <main class="wrap">
-<section class="hero">
-  <img src="/icon.png" alt="Summit app icon">
-  <h1>Summit</h1>
-  <p class="lede">Find a peak, plan your way up and down, record your hike and check in at the top. Then share it, or print it in 3D.<br>Made for South East Queensland's hikers.</p>
-  <a class="pill join" href="https://testflight.apple.com/join/MGBgY7Gc">Join the beta</a>
-  <p class="fine">Free while we test. iPhone only for now. <a href="#beta">How it works</a></p>
+<div class="home">
+<section class="band hero2">
+  <div class="in">
+    <div class="h-text">
+      <h1>Climb South East Queensland's peaks</h1>
+      <p class="h-lede">Find a peak, plan your way up and down, record your hike and check in at the top. Then share it, or print it in 3D.</p>
+      <p class="h-cta"><a class="btn hot" href="https://testflight.apple.com/join/MGBgY7Gc">Join the beta</a><a class="btn line" href="/print/?demo">Make a 3D print</a></p>
+      <p class="h-fine">Free while we test. iPhone only for now. <a href="#beta">How it works</a></p>
+    </div>
+    <div class="h-phone" aria-hidden="true">
+      <div class="phone"><div class="screens solo"><figure class="screen"><div class="bar"><span>9:41</span><i></i></div><picture><source media="(prefers-color-scheme: dark)" srcset="/img/features/routes-dark.webp"><img src="/img/features/routes-light.webp" width="786" height="1600" alt="" decoding="async" fetchpriority="high"></picture></figure></div></div>
+    </div>
+  </div>
+  <svg class="ridges" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true"><path fill="#3d7363" d="M0 120 L120 70 L210 105 L330 40 L420 95 L540 60 L660 110 L780 30 L900 100 L1010 65 L1130 115 L1250 50 L1350 95 L1440 70 V220 H0Z"/><path fill="#4f8a77" d="M0 160 L150 115 L260 150 L400 95 L520 145 L640 120 L760 160 L880 105 L1000 150 L1120 125 L1260 165 L1360 120 L1440 140 V220 H0Z"/><path class="r-last" d="M0 200 C200 170 320 190 480 175 C660 158 820 195 1000 180 C1180 165 1300 190 1440 178 V220 H0Z"/></svg>
 </section>
 
+<section class="band"><div class="in">
 <section class="show" aria-labelledby="show-h">
   <h2 id="show-h">See what's inside</h2>
   <p class="lede">Pick a feature to see it on the phone.</p>
@@ -93,15 +102,42 @@
   <p class="fine">Screens from the app, with made-up hikers. Maps © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, OpenFreeMap, © OpenMapTiles, © State of Queensland (QldMap Topo). <a href="/privacy/#credits">All credits</a></p>
 </section>
 
+</div></section>
+
+<section class="band soft"><div class="in split">
 <section class="new reveal" aria-labelledby="new-h">
   <h2 id="new-h">Share your hike</h2>
   <p class="lede">When you finish, Summit makes your hike into a picture ready for your story.</p>
+  <div class="share-row">
+  <figure class="story" aria-label="Example share picture: Mount Barney, 12.4 km, 1180 m up">
+    <svg viewBox="0 0 270 480" role="img" aria-hidden="true">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b267"/><stop offset=".55" stop-color="#e6866a"/><stop offset="1" stop-color="#5b4a6b"/></linearGradient><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></linearGradient></defs>
+      <rect width="270" height="480" fill="url(#sky)"/>
+      <path fill="#7a5a78" d="M0 250 L40 220 L80 240 L130 170 L160 200 L200 150 L240 210 L270 190 V480 H0Z"/>
+      <path fill="#4a3f5e" d="M0 300 L50 260 L95 290 L150 215 L185 250 L230 230 L270 265 V480 H0Z"/>
+      <path fill="#2e2a44" d="M0 360 L60 320 L120 345 L170 300 L220 335 L270 315 V480 H0Z"/>
+      <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8"><path d="M20 330 Q90 290 150 228 Q190 250 250 245"/><path d="M10 350 Q90 310 152 245 Q200 268 260 262"/><path d="M5 372 Q90 330 155 262 Q205 285 265 280"/></g>
+      <path d="M40 395 C70 380 80 350 105 330 C125 312 120 290 140 270 C150 255 148 235 152 222" fill="none" stroke="#ff7a2f" stroke-width="9" stroke-opacity=".3" stroke-linecap="round"/>
+      <path d="M40 395 C70 380 80 350 105 330 C125 312 120 290 140 270 C150 255 148 235 152 222" fill="none" stroke="#ff7a2f" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="40" cy="395" r="4.5" fill="#fff" stroke="#ff7a2f" stroke-width="2"/>
+      <path d="M152 210 l6 10 h-12z" fill="#fff"/>
+      <text x="146" y="203" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">1351 m</text>
+      <rect width="270" height="480" fill="url(#fade)"/>
+      <text x="18" y="432" fill="#fff" font-size="19" font-weight="800">Mount Barney</text>
+      <text x="18" y="456" fill="#fff" fill-opacity=".85" font-size="11.5">12.4 km   ·   1180 m up   ·   7 h 40 m</text>
+    </svg>
+    <figcaption>An example, drawn for this page.</figcaption>
+  </figure>
   <div class="features">
     <div><b>Your trail in 3D</b>Your route drawn over the real mountains, on top of your own summit photo.</div>
     <div><b>Swipe to choose</b>Story or post size, with maps, stickers, height profiles and stats. One tap to share.</div>
     <div><b>Your start stays private</b>The first and last 200 m of your track are hidden when you share, so nobody sees where you parked or live.</div>
   </div>
+  </div>
 </section>
+</div></section>
+
+<section class="band"><div class="in">
 
 <section class="print3d reveal" aria-labelledby="print-h">
   <h2 id="print-h">Print your hike in 3D</h2>
@@ -116,10 +152,13 @@
     <li>Every 10 km tile fits the same South East Queensland grid, so your hikes join up into one big map.</li>
     <li>Water, bush and farmland as separate colours, with your stats on the frame. Exports STL and 3MF.</li>
   </ul>
-  <p><a class="pill ghost" href="/print/?demo">Try it with a sample hike</a></p>
+  <p><a class="btn green" href="/print/?demo">Try it with a sample hike</a></p>
   <p class="fine">Sign in on a computer with your Summit account to print your own hikes. Samples only in these pictures. Land heights from <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> (incl. © Commonwealth of Australia, Geoscience Australia). Water and bush © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, OpenMapTiles, OpenFreeMap.</p>
 </section>
 
+</div></section>
+
+<section class="band soft"><div class="in">
 <section class="try reveal" aria-labelledby="try-h">
   <h2 id="try-h">Try the map</h2>
   <p class="lede">Tap a peak to see its height. The app has hundreds more.</p>
@@ -128,6 +167,9 @@
   <noscript><p>Turn on JavaScript to use the map.</p></noscript>
 </section>
 
+</div></section>
+
+<section class="band"><div class="in">
 <section class="beta reveal" id="beta" aria-labelledby="beta-h">
   <div>
     <h2 id="beta-h">Join the beta</h2>
@@ -143,6 +185,7 @@
   <figure class="qr"><svg viewBox="-3 -3 35 35" role="img" aria-label="QR code for the Summit beta" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h35v35H-3z"/><path fill="#1f2421" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM19 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM28 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM19 11h1v1h-1zM23 11h1v1h-1zM28 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM17 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM22 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM24 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM15 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM0 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM21 19h1v1h-1zM26 19h1v1h-1zM1 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM20 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM25 28h1v1h-1zM27 28h1v1h-1z"/></svg><figcaption>On a computer? Scan this with your iPhone.</figcaption></figure>
 </section>
 
+<div class="split2">
 <section class="faq reveal" aria-labelledby="faq-h">
   <h2 id="faq-h">Questions</h2>
   <details><summary>Is Summit free?</summary><p>Yes, it's free while we test it.</p></details>
@@ -157,6 +200,9 @@
 </div>
 
 <p>Questions or feedback? See <a href="/support/">Support</a> or email <a href="mailto:support@summitpeaks.au">support@summitpeaks.au</a>.</p>
+</div>
+</div></section>
+</div>
 <script src="/features.js" defer></script>
 </main>
 <footer>
