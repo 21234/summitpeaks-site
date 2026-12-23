@@ -208,10 +208,16 @@ main.wrap:has(.home) { max-width: none; padding: 0; margin: 0; border: 0; border
 .story { margin: 0; justify-self: center; text-align: center; color: var(--muted); font-size: 13px; }
 .story svg { display: block; width: min(250px, 66vw); border-radius: 22px; box-shadow: 0 20px 44px rgba(0,0,0,.25); font-family: inherit; }
 .story figcaption { margin-top: 10px; }
+.fan { position: relative; width: min(360px, 82vw); height: calc(min(360px, 82vw) * .98); margin-bottom: 2.4em; }
+.fan img { position: absolute; top: 0; width: 46%; height: auto; border-radius: 16px; box-shadow: 0 18px 40px rgba(0,0,0,.28); }
+.fan .c1 { left: 2%; top: 7%; transform: rotate(-7deg); }
+.fan .c3 { right: 2%; top: 7%; transform: rotate(7deg); }
+.fan .c2 { left: 27%; z-index: 1; width: 46%; }
+.fan figcaption { position: absolute; left: 0; right: 0; top: 100%; margin-top: 8px; }
 .home .new .features { margin: 0; grid-template-columns: 1fr; }
 .home .features div { background: var(--bg); border: 0; border-radius: 16px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 20px rgba(0,0,0,.05); }
 .home .features b { font-size: 18px; color: var(--text); }
-@media (min-width: 760px) { .share-row { grid-template-columns: 280px minmax(0, 1fr); gap: 56px; } }
+@media (min-width: 760px) { .share-row { grid-template-columns: 380px minmax(0, 1fr); gap: 48px; } }
 .home .print-pics { gap: 16px; margin: 28px 0; }
 .home .print-pics img { border-radius: 18px; }
 .home .print-pics figcaption { margin-top: 8px; font-weight: 600; }
