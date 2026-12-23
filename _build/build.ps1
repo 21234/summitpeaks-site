@@ -2,7 +2,7 @@
 # Run from anywhere: powershell -File _build\build.ps1
 $root = Split-Path -Parent $PSScriptRoot
 $layout = [IO.File]::ReadAllText("$PSScriptRoot\layout.html")
-$pages = @{ "index" = ""; "privacy" = "privacy"; "terms" = "terms"; "support" = "support"; "delete-account" = "delete-account"; "u" = "u"; "print" = "print"; "404" = "" }
+$pages = @{ "index" = ""; "privacy" = "privacy"; "terms" = "terms"; "support" = "support"; "delete-account" = "delete-account"; "u" = "u"; "print" = "print"; "account" = "account"; "404" = "" }
 foreach ($name in $pages.Keys) {
   $src = [IO.File]::ReadAllText("$PSScriptRoot\$name.html")
   $title = [regex]::Match($src, '<!-- title: (.*?) -->').Groups[1].Value
